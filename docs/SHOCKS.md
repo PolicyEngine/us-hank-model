@@ -59,7 +59,10 @@ Two consequences for anyone describing a run:
 * Do not call `size = -0.0025` "a 25bp rate cut", or infer the policy-rate
   move from `size`. Read the returned `i`.
 * To describe a path on which the policy rate falls, use a persistence below
-  0.75 in the two-asset model. The reference shock in this repo uses 0.61.
+  0.75 in the two-asset model. The reference shock in this repo uses 0.61,
+  exported as `model.REFERENCE_MONETARY_PERSISTENCE`. That value is from the
+  authors' one-asset notebook (sequence-jacobian, `notebooks/hank.ipynb`,
+  section 5.1). It is not in the paper and it is not an estimate.
   In the one-asset variant the sign change is lower, between 0.55 and 0.6.
 
 The one-asset variant does the same, from a lower persistence. Its rule is

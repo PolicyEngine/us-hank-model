@@ -33,6 +33,7 @@ ss = model.solve_steady_state()        # a few seconds at production grids (cach
 G = model.solve_jacobian(ss, T=300)    # a few seconds (cached)
 
 # -25bp-per-quarter cut in the Taylor-rule intercept, AR(1) persistence 0.61
+# (model.REFERENCE_MONETARY_PERSISTENCE)
 irf = model.shock('monetary', -0.0025, 0.61, T=300, ss=ss, G_jac=G)
 irf['Y']               # % deviation from steady state, quarters 0..299
 irf['shock_pct_of_ss'] # the shock as % of the driving variable's ss level
@@ -86,6 +87,10 @@ Every claim with its test and status: [VALIDATION.md](docs/VALIDATION.md#every-c
   where the model's own nonlinear solution gives 0.251: the linear answer is
   30% too low. For a cut of the same size it is too high (0.175 against
   0.125). A 25bp-per-quarter monetary easing is close to linear (4% gap).
+- **Impact responses are not fully grid-converged.** Doubling the household
+  grids moves the monetary responses by 1.4 to 2.0% and the spending
+  multiplier by 5.9% (0.175 to 0.165), against a target of 1%. The paper's
+  70-point illiquid grid causes most of it (liquid grid alone: 2.7%) and is kept for the replication.
 - **Peaks are on impact**: no hump-shaped responses.
 - **MPCs sit below the US rebate evidence** (0.15–0.25), even on a converged
   liquid grid, because the illiquid adjustment cost has zero marginal cost at zero

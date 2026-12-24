@@ -45,7 +45,7 @@ def _variant_jacobian(ss, union_block=None, **overrides):
         solver='broyden_custom')
     blocks = [household, ta.pricing_solved, ta.arbitrage_solved, production,
               ta.dividend, ta.taylor, ta.fiscal, ta.share_value, ta.finance,
-              ta.wage, union_block or ta.union, ta.mkt_clearing]
+              ta.wage, union_block or ta.union, model.mkt_clearing]
     m = create_model(blocks, name='variant')
     s = ss.copy()
     for k, v in overrides.items():

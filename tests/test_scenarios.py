@@ -63,6 +63,13 @@ def nonlinear(ss):
     return {c: _nonlinear(ss, *c) for c in NL_CASES}
 
 
+@pytest.mark.parametrize('case', NL_CASES)
+def test_goods_market_clears_along_nonlinear_paths(nonlinear, case):
+    """Untargeted (Walras' law). Measured about 3e-8, the size of the steady
+    state's own residual (3.3e-8)."""
+    assert np.max(np.abs(nonlinear[case]['goods_mkt'])) < 2e-7
+
+
 def test_steady_state_is_a_fixed_point_of_the_dynamic_model(ss):
     """Feed the dynamic DAG the steady state (every exogenous input and
     unknown at its ss value for T quarters): every target must stay at zero.
@@ -149,14 +156,13 @@ def test_spending_multiplier_is_strongly_nonlinear_at_1pct_of_gdp(
 def test_equilibrium_conditions_hold_along_every_shock(ss, G_jac, kind, size,
                                                        rho):
     """The three targeted conditions hold to solver precision; goods market
-    clearing is untargeted (Walras' law) and holds to a small residual."""
+    clearing is untargeted (Walras' law) and holds almost as tightly."""
     inp = model.SHOCK_KINDS[kind]
     dx = size * rho ** np.arange(T)
     for target in model.TARGETS:
         assert np.max(np.abs(G_jac[target][inp] @ dx)) < 1e-12, target
-    # observed max 9e-5 at 100bp/rho=0.9, against level dY of order 1e-2
-    assert np.max(np.abs(G_jac['goods_mkt'][inp] @ dx)) < 2e-4 * max(
-        1.0, abs(size) / 0.01)
+    # measured below 1e-9, against level dY of order 1e-2
+    assert np.max(np.abs(G_jac['goods_mkt'][inp] @ dx)) < 1e-8
 
 
 @pytest.mark.parametrize('rho', [0.0, 0.61, 0.9])

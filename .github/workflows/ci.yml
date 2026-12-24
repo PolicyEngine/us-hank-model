@@ -47,12 +47,29 @@ jobs:
         timeout-minutes: 10
         run: python scripts/build_evaluation.py --check
 
+  grid-refinement:
+    # Re-solves the model on finer household grids and compares with
+    # results/grid_refinement.json. Fails if the file is stale. A miss of the
+    # 1% target is reported as a warning and in the evaluation file.
+    name: "Grid refinement (file is current; 1% target missed)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e .
+      - name: Solve on finer grids and compare
+        run: python scripts/grid_refinement.py --check
+
   dispatch:
     name: Notify PolicyEngine Macro (MacroMod)
     # Same pattern as PolicyEngine/obr-macroeconomic-model's
     # notify-macromod.yml (which dispatches to PolicyEngine/macro).
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: tests
+    needs: [tests, grid-refinement]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
