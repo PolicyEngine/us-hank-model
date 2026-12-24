@@ -148,7 +148,7 @@
     "path": "results/grid_refinement.json",
     "test": "tests/test_grid_refinement.py::test_impact_responses_move_by_less_than_one_percent"
    },
-   "note": "MISSES THE 1% TARGET. The largest change is output after a spending rise, where the response itself is small. Largest change after a monetary shock: 0.020; after a productivity shock: 0.011. The illiquid-asset grid causes it: doubling that alone gives 0.057. The grid is the one in the paper, so it was not changed. The steady state is recalibrated to the same targets on each grid. The three income states are kept."
+   "note": "MISSES THE 1% TARGET. The largest change is output after a spending rise, where the response itself is small. Largest change after a monetary shock: 0.020; after a productivity shock: 0.011. The illiquid-asset grid causes most of it: doubling that alone gives 0.057 (liquid grid alone: 0.027). This is the effect of one doubling, not the distance from a converged answer. As a rough extrapolation, the two illiquid-grid steps put the converged multiplier about 9% below 0.175. The grid is the one in the paper, so it was not changed. The steady state is recalibrated to the same targets on each grid. The three income states are kept."
   },
   {
    "id": "linear_vs_nonlinear_output",

@@ -23,7 +23,7 @@ Fixed
 - The untargeted goods-market equation charges the liquidity cost on last
   quarter's liquid assets, as the paper does, not this quarter's, as the
   toolkit does. The residual along a shock falls from up to 9e-5 of output to
-  below 1e-9. No response changes.
+  below 1e-9, to first order. No response changes.
 
 Added
 - `scripts/grid_refinement.py`, `results/grid_refinement.json` and a CI job:

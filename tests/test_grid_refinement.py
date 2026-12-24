@@ -21,7 +21,8 @@ def doc():
 @pytest.mark.xfail(strict=True, reason=(
     'Known miss: doubling the household grids moves the impact output '
     'response to a spending shock by about 6%, and the monetary responses by '
-    'about 2%. The published 70-point illiquid grid causes it.'))
+    'about 2%. The published 70-point illiquid grid causes '
+    'most of it (liquid grid alone: 2.7%).'))
 def test_impact_responses_move_by_less_than_one_percent(doc):
     """Strict: if a change to the grids meets the target, this fails as an
     unexpected pass and the mark must be removed."""
@@ -43,11 +44,13 @@ def test_the_file_reports_the_miss_and_its_own_numbers(doc):
     assert doc['largest_change'] == pytest.approx(max(recomputed), rel=1e-9)
 
 
-def test_the_illiquid_grid_is_the_cause(doc):
+def test_the_illiquid_grid_is_the_main_cause(doc):
     """Doubling it alone gives nearly the whole change."""
     alone = doc['cases']['illiquid_doubled']['largest_change']
     assert alone == pytest.approx(doc['largest_change'], rel=0.1)
-    assert alone > doc['cases']['liquid_doubled']['largest_change']
+    liquid = doc['cases']['liquid_doubled']['largest_change']
+    assert liquid == pytest.approx(0.027, abs=1e-3)
+    assert alone > 2 * liquid
 
 
 def test_evaluation_file_carries_the_same_number(doc):

@@ -63,6 +63,13 @@ def nonlinear(ss):
     return {c: _nonlinear(ss, *c) for c in NL_CASES}
 
 
+@pytest.mark.parametrize('case', NL_CASES)
+def test_goods_market_clears_along_nonlinear_paths(nonlinear, case):
+    """Untargeted (Walras' law). Measured about 3e-8, the size of the steady
+    state's own residual (3.3e-8)."""
+    assert np.max(np.abs(nonlinear[case]['goods_mkt'])) < 2e-7
+
+
 def test_steady_state_is_a_fixed_point_of_the_dynamic_model(ss):
     """Feed the dynamic DAG the steady state (every exogenous input and
     unknown at its ss value for T quarters): every target must stay at zero.

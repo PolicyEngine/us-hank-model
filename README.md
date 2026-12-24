@@ -90,7 +90,7 @@ Every claim with its test and status: [VALIDATION.md](docs/VALIDATION.md#every-c
 - **Impact responses are not fully grid-converged.** Doubling the household
   grids moves the monetary responses by 1.4 to 2.0% and the spending
   multiplier by 5.9% (0.175 to 0.165), against a target of 1%. The paper's
-  70-point illiquid grid causes it and is kept for the replication.
+  70-point illiquid grid causes most of it (liquid grid alone: 2.7%) and is kept for the replication.
 - **Peaks are on impact**: no hump-shaped responses.
 - **MPCs sit below the US rebate evidence** (0.15–0.25), even on a converged
   liquid grid, because the illiquid adjustment cost has zero marginal cost at zero

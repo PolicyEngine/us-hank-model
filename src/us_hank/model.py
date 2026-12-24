@@ -107,8 +107,9 @@ SHOCK_UNITS = {
 #: value in the authors' own one-asset notebook (sequence-jacobian,
 #: notebooks/hank.ipynb, section 5.1: ``rho_r, sig_r = 0.61, -0.01/4``; opened
 #: 24 December 2026). It is not in the 2021 paper, whose Figure 7a uses 0.6,
-#: and it is not an estimate. It is below the persistence, about 0.752, above
-#: which an intercept cut raises the policy rate on impact.
+#: and it is not an estimate. It is below the persistence, about 0.75, above
+#: which an intercept cut raises the policy rate on impact. That threshold
+#: moves slightly with the household grid.
 REFERENCE_MONETARY_PERSISTENCE = 0.61
 
 #: The model period is a quarter, so rates are quarterly rates.
@@ -168,7 +169,8 @@ def mkt_clearing(p, A, B, Bg, C, I, G, CHI, psip, omega, Y):
 
     Toolkit 1.0.0 uses this quarter's balances. ``goods_mkt`` is not a target,
     so no response depends on it, but with that timing the goods market missed
-    by up to 9e-5 of output along a monetary shock instead of 1e-10.
+    by up to 9e-5 of output along a monetary shock instead of below
+    1e-9 (to first order).
     """
     wealth = A + B
     asset_mkt = p + Bg - wealth

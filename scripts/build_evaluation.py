@@ -137,6 +137,13 @@ def build(v: dict) -> dict:
     mon = max(abs(x) for x in moved['monetary'].values())
     tfp = max(abs(x) for x in moved['productivity'].values())
     illiquid = grid['cases']['illiquid_doubled']['largest_change']
+    liquid = grid['cases']['liquid_doubled']['largest_change']
+    # Geometric extrapolation of the spending multiplier in the illiquid grid.
+    y0, y1, y2 = (grid['cases'][c]['impact_pct']['fiscal_spending']['Y']
+                  for c in ('production', 'illiquid_doubled',
+                            'illiquid_quadrupled'))
+    ratio = (y2 - y1) / (y1 - y0)
+    far = 100 * (1 - (y2 + (y2 - y1) * ratio / (1 - ratio)) / y0)
     checks = [
         _check(
             'beta_calibrated', 'held_out', v['beta'],
@@ -241,9 +248,13 @@ def build(v: dict) -> dict:
             f'''MISSES THE 1% TARGET. The largest change is output after a
             spending rise, where the response itself is small. Largest change
             after a monetary shock: {mon:.3f}; after a productivity shock:
-            {tfp:.3f}. The illiquid-asset grid causes it: doubling that alone
-            gives {illiquid:.3f}. The grid is the one in the paper, so it was
-            not changed. The steady state is recalibrated to the same targets
+            {tfp:.3f}. The illiquid-asset grid causes most of it: doubling
+            that alone gives {illiquid:.3f} (liquid grid alone: {liquid:.3f}).
+            This is the effect of one doubling, not the distance from a
+            converged answer. As a rough extrapolation, the two illiquid-grid
+            steps put the converged multiplier about {far:.0f}% below
+            {v['multiplier_impact']:.3f}. The grid is the one in the paper, so
+            it was not changed. The steady state is recalibrated to the same targets
             on each grid. The three income states are kept.''',
             path='results/grid_refinement.json'),
         _check(
