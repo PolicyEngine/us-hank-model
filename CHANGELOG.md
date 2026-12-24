@@ -26,9 +26,10 @@ Added
   below the cited ranges (0.6 to 1, and 0.15 to 0.25).
 - The Fig. 7a consumption response is now also compared with the published
   Econometrica text, 0.86% and 0.81%. It matches in % of steady-state output
-  (0.864 and 0.808) and misses by 73% in % of consumption (1.485). The paper
-  does not settle the unit, so the docs no longer claim a match. The 1.46% and
-  1.36% quoted before are from the working paper and were not rechecked.
+  (0.864 and 0.808). In % of consumption (1.485 and 1.388) it is near the
+  1.46% and 1.36% quoted before from the working paper, which was not
+  reopened. Neither version states its unit, so the docs no longer claim an
+  established match.
 - `model.annualised_bp`, `model.monetary_size`, `model.size_pct_of_ss` and
   `model.size_from_pct_of_ss` convert between `size` and annualised basis
   points or a percentage of the steady state. A comment in `model.py`

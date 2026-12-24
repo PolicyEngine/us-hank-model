@@ -164,13 +164,16 @@ def build(v: dict) -> dict:
             f'''Shock: -5pp to the Taylor rule, quarterly persistence 0.6, read
             as annualised (-1.25pp a quarter). THE UNITS ARE NOT SETTLED by the
             sources opened. The figure axis says "% deviation from ss".
-            Reading 1, 100 times the level change with steady-state output
-            equal to 1: the model gives {v['c0_pct_of_output']:.3f} against
-            0.86. Reading 2, % of steady-state consumption, the literal reading
-            of the axis: the model gives {v['c0_pct_of_consumption']:.3f},
-            {100 * (v['c0_pct_of_consumption'] / 0.86 - 1):.0f}% too high.
-            Reading 1 was picked because it matches, so it is not independent
-            evidence. See docs/VALIDATION.md. Consumption on impact only.'''),
+            Output reading (100 times the level change, steady-state output
+            equal to 1): the model gives {v['c0_pct_of_output']:.3f} against
+            0.86. Consumption reading (% of steady-state consumption, the
+            literal one): the model gives {v['c0_pct_of_consumption']:.3f},
+            about {100 * (v['c0_pct_of_consumption'] / 0.86 - 1):.0f}% above
+            0.86 but within 2% of the 1.46 in the NBER working paper (w26123,
+            quoted here since November 2026, not reopened). Neither version
+            states its unit. The output reading was picked because it matches,
+            so it is not independent evidence. See docs/VALIDATION.md.
+            Consumption on impact only.'''),
         _check(
             'spending_multiplier_impact', 'held_out', v['multiplier_impact'],
             'change in output per unit of spending on impact, linear solution',
@@ -191,7 +194,7 @@ def build(v: dict) -> dict:
             {v['multiplier_impact_nonlinear']:.3f}. All are below the range.
             Main reason, checked by a counterfactual: the labour tax raises the
             wage unions set, inflation rises and the Taylor rule raises the
-            real rate. With the tax kept out of wage setting the impact
+            real rate from the next quarter. With the tax kept out of wage setting the impact
             multiplier is 0.68 (tests/test_spending_mechanism.py).'''),
         _check(
             'mpc_500_quarterly', 'held_out', v['mpc_500'],
@@ -210,10 +213,12 @@ def build(v: dict) -> dict:
             households. The range is the one this repository already used. The
             same paper's own estimates are lower: 8-11% for nondurables, and a
             model-consistent MPC of 7.8-11.4% (Table 3, p. 33), which would
-            contain this value. The evidence is disputed. Reason for the low value: half of households are at the
-            liquid borrowing limit, but most hold illiquid wealth and put most
-            of a rebate there, because small portfolio changes cost almost
-            nothing (tests/test_refined_mpc.py). Not recalibrated.'''),
+            contain this value. The evidence is disputed.
+            Reason for the low value: half of households are at the liquid
+            borrowing limit, but most hold illiquid wealth and put most of a
+            rebate there, because small portfolio changes cost almost nothing.
+            That split comes from a test with a $1,000 rebate, not $500
+            (tests/test_refined_mpc.py). Not recalibrated.'''),
         _check(
             'grid_refinement_max_change', 'internal_check', None,
             'largest relative change in the impact responses of output, '
