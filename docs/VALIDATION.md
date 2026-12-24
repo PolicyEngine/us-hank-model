@@ -109,8 +109,8 @@ are two readings of "% deviation from ss", the label on the axis of Fig. 7a:
 
 | Reading | Model, linear / nonlinear | Against 0.86 / 0.81 (Econometrica) | Against 1.46 / 1.36 (w26123, not rechecked) |
 |---|---|---|---|
-| % of steady-state consumption (the literal reading) | 1.485 / 1.388 | 73% / 71% too high | 1.7% / 2.1% too high |
-| 100 × level change, steady-state output = 1 | 0.864 / 0.808 | rounds to both | 41% too low |
+| Consumption reading: % of steady-state consumption (the literal one) | 1.485 / 1.388 | 73% / 71% too high | 1.7% / 2.1% too high |
+| Output reading: % of steady-state output (100 × level change, output = 1) | 0.864 / 0.808 | rounds to both | 41% too low (both) |
 
 The two model figures differ only by C/Y = 0.582 in the steady state. So the
 model fits each version of the paper on one reading, and a different reading
@@ -127,8 +127,19 @@ each time. What the sources say:
 - The working paper could not be opened that day (the site refused automated
   access), so its 1.46% and 1.36% were not rechecked.
 
-The second reading was chosen because it matches, so the match is not
-independent evidence and this is not an established replication.
+**What the two versions suggest.** The working paper prints 1.46% and 1.36%, as
+quoted in this repository since November 2026 and not reopened. Econometrica
+prints 0.86% and 0.81%. The ratios are 0.589 and 0.596, about 1% and 2% above
+the model's C/Y of 0.582. A change of unit between versions, from % of
+consumption to % of output, would give roughly that. This is an inference:
+neither version states its unit. On the matching reading the model is near
+both: 1.485 / 1.388 against the working paper, 0.864 / 0.808 against
+Econometrica. Under the working paper's wage-markup convention the model's
+linear figure is 1.468, and 0.864 / 1.468 = 0.589, the same as the ratio of the
+two printed linear numbers.
+
+Each reading was chosen because it matches, so neither match is independent
+evidence and this is not an established replication.
 
 No other variable, horizon or shock is compared with a published magnitude:
 output, investment, inflation and the fiscal and productivity responses are

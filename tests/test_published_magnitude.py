@@ -23,7 +23,7 @@ different numbers for the same exercise: 0.86% linear and 0.81% nonlinear.
 As 100 x the level change, with steady-state output equal to 1, this model
 gives 0.864 and 0.808. As a % of steady-state consumption (0.582 of output)
 it gives 1.485 and 1.388, near the working-paper numbers. The figure's axis
-says "% deviation from ss", which reads as the second. The unit is NOT
+says "% deviation from ss", which reads as a % of consumption. The unit is NOT
 settled: see docs/VALIDATION.md. The working paper could not be opened that
 day, so 1.46% and 1.36% are carried over, not rechecked.
 
