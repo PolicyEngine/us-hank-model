@@ -19,7 +19,20 @@ Docs, tests, comments and CI
 - CI: a job timeout, read-only token permissions, and superseded
   pull-request runs are cancelled.
 
+Fixed
+- The untargeted goods-market equation charges the liquidity cost on last
+  quarter's liquid assets, as the paper does, not this quarter's, as the
+  toolkit does. The residual along a shock falls from up to 9e-5 of output to
+  below 1e-9. No response changes.
+
 Added
+- `scripts/grid_refinement.py`, `results/grid_refinement.json` and a CI job:
+  impact responses with the household grids doubled. The 1% target is missed:
+  the spending multiplier moves by 5.9% and the monetary responses by up to
+  2.0%. The grids are unchanged.
+- `REFERENCE_MONETARY_PERSISTENCE` (0.61), exported from the package, and a
+  test that finds the persistence, 0.752, above which an easing raises the
+  policy rate on impact.
 - `scripts/build_evaluation.py` and `results/evaluation.json`: this model's
   rows of the PolicyEngine Macro evaluation contract, recomputed in CI with
   `--check`. The spending multiplier (0.175) and the $500 MPC (0.104) are

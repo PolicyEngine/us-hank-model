@@ -52,7 +52,7 @@
     "path": "scripts/build_evaluation.py",
     "test": "tests/test_steady_state.py::test_internally_calibrated_parameters_match_published_table"
    },
-   "note": "Solved numerically so that liquid assets equal 1.04 of quarterly output. The solver starts at 6.5, not at the published value. A replication check, not evidence about US portfolios."
+   "note": "Solved numerically so that liquid assets equal 1.04 of quarterly output. The solver starts at 6.5, not at the published value. The match holds on the paper's grid only: with the grids doubled the same targets need 6.658. A replication check, not evidence about US portfolios."
   },
   {
    "id": "impact_consumption_paper",
@@ -129,8 +129,8 @@
   {
    "id": "grid_refinement_max_change",
    "role": "internal_check",
-   "value": null,
-   "unit": "largest relative change in the impact responses of output, consumption and investment",
+   "value": 0.05877617,
+   "unit": "largest relative change in the impact responses of output, consumption and investment, three reference shocks",
    "interval": null,
    "benchmark": {
     "kind": "none",
@@ -145,10 +145,10 @@
     "approx": false
    },
    "evidence": {
-    "path": "scripts/build_evaluation.py",
-    "test": null
+    "path": "results/grid_refinement.json",
+    "test": "tests/test_grid_refinement.py::test_impact_responses_move_by_less_than_one_percent"
    },
-   "note": "Not computed yet. It needs a general-equilibrium solve with the household grids doubled, which is planned as a separate CI job."
+   "note": "MISSES THE 1% TARGET. The largest change is output after a spending rise, where the response itself is small. Largest change after a monetary shock: 0.020; after a productivity shock: 0.011. The illiquid-asset grid causes it: doubling that alone gives 0.057. The grid is the one in the paper, so it was not changed. The steady state is recalibrated to the same targets on each grid. The three income states are kept."
   },
   {
    "id": "linear_vs_nonlinear_output",

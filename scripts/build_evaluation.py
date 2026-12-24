@@ -6,7 +6,8 @@
 The contract (check ids, roles and pass rules) lives in PolicyEngine/macro,
 evaluation/registry.json. This file supplies values and benchmarks only; it
 does not work out verdicts. Every value is computed here from the packaged
-model at production grids (about two minutes). None is typed in.
+model at production grids (about two minutes), or read from
+results/grid_refinement.json. None is typed in.
 
 ``--check`` compares computed values with a relative tolerance of 1e-5,
 because the last digits differ between platforms, and everything else exactly.
@@ -26,6 +27,7 @@ from us_hank import beta_het, distributional, model
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'results' / 'evaluation.json'
+GRID_RESULTS = ROOT / 'results' / 'grid_refinement.json'
 REL_TOL = 1e-5
 T = 300
 OPENED = '2026-12-24'
@@ -33,7 +35,7 @@ OPENED = '2026-12-24'
 # The paper's Figure 7a shock: -5 annualised percentage points, quarterly
 # persistence 0.6, as a level change in the quarterly rule's intercept.
 PAPER_SHOCK = (model.monetary_size(-500), 0.6)
-MONETARY_REFERENCE = (-0.0025, 0.61)
+MONETARY_REFERENCE = (-0.0025, model.REFERENCE_MONETARY_PERSISTENCE)
 SPENDING_REFERENCE = (0.01, 0.8)     # 1% of quarterly GDP
 REBATE_DOLLARS = 500                 # per household
 
@@ -118,16 +120,23 @@ def _none():
     return _benchmark('none')
 
 
-def _check(id_, role, value, unit, benchmark, test, note):
+def _check(id_, role, value, unit, benchmark, test, note,
+           path='scripts/build_evaluation.py'):
     return {'id': id_, 'role': role,
             'value': None if value is None else float(f'{value:.8g}'),
             'unit': unit, 'interval': None, 'benchmark': benchmark,
-            'evidence': {'path': 'scripts/build_evaluation.py', 'test': test},
+            'evidence': {'path': path, 'test': test},
             'note': ' '.join(note.split())}
 
 
 def build(v: dict) -> dict:
-    """The evaluation document for computed values ``v``."""
+    """The evaluation document for computed values ``v``. The grid row comes
+    from results/grid_refinement.json, which its own CI job recomputes."""
+    grid = json.loads(GRID_RESULTS.read_text())
+    moved = grid['cases']['all_doubled']['relative_change']
+    mon = max(abs(x) for x in moved['monetary'].values())
+    tfp = max(abs(x) for x in moved['productivity'].values())
+    illiquid = grid['cases']['illiquid_doubled']['largest_change']
     checks = [
         _check(
             'beta_calibrated', 'held_out', v['beta'],
@@ -149,9 +158,11 @@ def build(v: dict) -> dict:
                        'Portfolio adj. cost scale 6.416', value=6.416, printed='6.416'),
             'tests/test_steady_state.py::test_internally_calibrated_'
             'parameters_match_published_table',
-            '''Solved numerically so that liquid assets equal 1.04 of quarterly
-            output. The solver starts at 6.5, not at the published value. A
-            replication check, not evidence about US portfolios.'''),
+            f'''Solved numerically so that liquid assets equal 1.04 of quarterly
+            output. The solver starts at 6.5, not at the published value. The match holds on the
+            paper's grid only: with the grids doubled the same targets need
+            {grid['cases']['all_doubled']['chi1']:.3f}. A replication check,
+            not evidence about US portfolios.'''),
         _check(
             'impact_consumption_paper', 'held_out', v['c0_pct_of_output'],
             'change in consumption on impact, % of steady-state output, '
@@ -215,12 +226,21 @@ def build(v: dict) -> dict:
             of a rebate there, because small portfolio changes cost almost
             nothing (tests/test_refined_mpc.py). Not recalibrated.'''),
         _check(
-            'grid_refinement_max_change', 'internal_check', None,
+            'grid_refinement_max_change', 'internal_check',
+            grid['largest_change'],
             'largest relative change in the impact responses of output, '
-            'consumption and investment',
-            _none(), None,
-            '''Not computed yet. It needs a general-equilibrium solve with the
-            household grids doubled, which is planned as a separate CI job.'''),
+            'consumption and investment, three reference shocks',
+            _none(),
+            'tests/test_grid_refinement.py::test_impact_responses_move_by_'
+            'less_than_one_percent',
+            f'''MISSES THE 1% TARGET. The largest change is output after a
+            spending rise, where the response itself is small. Largest change
+            after a monetary shock: {mon:.3f}; after a productivity shock:
+            {tfp:.3f}. The illiquid-asset grid causes it: doubling that alone
+            gives {illiquid:.3f}. The grid is the one in the paper, so it was
+            not changed. The steady state is recalibrated to the same targets
+            on each grid. The three income states are kept.''',
+            path='results/grid_refinement.json'),
         _check(
             'linear_vs_nonlinear_output', 'internal_check',
             max(v['gap_monetary'], v['gap_spending']),

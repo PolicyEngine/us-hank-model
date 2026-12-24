@@ -9,6 +9,7 @@ description can be checked against a function rather than against prose.
 
 import numpy as np
 import pytest
+from scipy.optimize import brentq
 
 from us_hank import model, one_asset
 
@@ -296,6 +297,27 @@ def test_policy_rate_sign_flips_at_a_persistence_near_three_quarters(ss, G_jac):
     # Monotone in between the two documented cases.
     grid = [i0(rho) for rho in (0.61, 0.7, 0.75, 0.76, 0.8, 0.9)]
     assert all(a < b for a, b in zip(grid, grid[1:]))
+
+
+@pytest.mark.slow
+def test_an_easing_starts_to_raise_the_policy_rate_at_persistence_0_752(
+        ss, G_jac):
+    """Root of the impact response of i in the persistence. First-order, so
+    it does not depend on the size of the cut. Output rises on both sides."""
+    def i0(rho):
+        return float(G_jac['i']['rstar'][0] @ rho ** np.arange(T))
+    root = brentq(i0, model.REFERENCE_MONETARY_PERSISTENCE, 0.9)
+    assert root == pytest.approx(0.7524, abs=5e-4)
+    for rho, sign in ((root - 0.01, -1), (root + 0.01, 1)):
+        irf = model.shock('monetary', -0.0025, rho, T=T, ss=ss, G_jac=G_jac)
+        assert np.sign(irf['i'][0]) == sign
+        assert irf['Y'][0] > 0
+
+
+def test_reference_monetary_persistence_is_exported():
+    import us_hank
+    assert us_hank.REFERENCE_MONETARY_PERSISTENCE == 0.61
+    assert model.REFERENCE_MONETARY_PERSISTENCE == 0.61
 
 
 def test_the_units_string_warns_about_the_sign_of_the_policy_rate():

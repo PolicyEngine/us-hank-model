@@ -131,9 +131,22 @@ def test_irfs_revert_to_steady_state(ss, G_jac):
 def test_goods_market_clears_along_irf(ss, G_jac):
     dx = -0.0025 * 0.61 ** np.arange(300)
     dgoods = G_jac['goods_mkt']['rstar'] @ dx
-    # goods_mkt is untargeted (implied by Walras' law); residual is small
-    # relative to the Y response (~5e-5 vs ~5e-3 level dY)
-    assert np.max(np.abs(dgoods)) < 1e-4
+    # goods_mkt is untargeted (implied by Walras' law). Measured 1.2e-10
+    # against a level dY of 5e-3, with the liquidity cost on last quarter's
+    # balances (model.mkt_clearing). The toolkit's timing gave 1.6e-5.
+    assert np.max(np.abs(dgoods)) < 1e-8
+
+
+def test_the_toolkit_liquidity_cost_timing_breaks_walras_law(ss, G_jac):
+    """Putting omega on this quarter's liquid balances, as toolkit 1.0.0 does,
+    opens a goods-market gap of omega * (B_t - B_{t-1}). In the steady state
+    the two timings agree, which is why the steady state never showed it."""
+    dx = 0.01 * 0.9 ** np.arange(300)
+    gap = G_jac['goods_mkt']['rstar'] @ dx
+    dB = G_jac['B']['rstar'] @ dx
+    toolkit_gap = gap + ss['omega'] * np.diff(dB, prepend=0.0)
+    assert np.max(np.abs(gap)) < 1e-8
+    assert np.max(np.abs(toolkit_gap)) == pytest.approx(8.9e-5, rel=0.02)
 
 
 def test_unknown_kind_raises():

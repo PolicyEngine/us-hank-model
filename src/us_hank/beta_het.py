@@ -301,10 +301,10 @@ def build_models():
         solver='broyden_custom')
     blocks = [household, ta.pricing_solved, ta.arbitrage_solved,
               production_solved, ta.dividend, ta.taylor, ta.fiscal,
-              ta.share_value, ta.finance, ta.wage, ta.union, ta.mkt_clearing]
+              ta.share_value, ta.finance, ta.wage, ta.union, _model.mkt_clearing]
     m = create_model(blocks, name='Two-Asset HANK, beta heterogeneity')
     blocks_ss = [household, ta.partial_ss, ta.dividend, ta.taylor, ta.fiscal,
-                 ta.share_value, ta.finance, ta.union_ss, ta.mkt_clearing]
+                 ta.share_value, ta.finance, ta.union_ss, _model.mkt_clearing]
     ss_m = create_model(blocks_ss, name='Two-Asset HANK SS, beta heterogeneity')
     _CACHE['models'] = (ss_m, m)
     return ss_m, m

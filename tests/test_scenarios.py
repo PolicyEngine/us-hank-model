@@ -149,14 +149,13 @@ def test_spending_multiplier_is_strongly_nonlinear_at_1pct_of_gdp(
 def test_equilibrium_conditions_hold_along_every_shock(ss, G_jac, kind, size,
                                                        rho):
     """The three targeted conditions hold to solver precision; goods market
-    clearing is untargeted (Walras' law) and holds to a small residual."""
+    clearing is untargeted (Walras' law) and holds almost as tightly."""
     inp = model.SHOCK_KINDS[kind]
     dx = size * rho ** np.arange(T)
     for target in model.TARGETS:
         assert np.max(np.abs(G_jac[target][inp] @ dx)) < 1e-12, target
-    # observed max 9e-5 at 100bp/rho=0.9, against level dY of order 1e-2
-    assert np.max(np.abs(G_jac['goods_mkt'][inp] @ dx)) < 2e-4 * max(
-        1.0, abs(size) / 0.01)
+    # measured below 1e-9, against level dY of order 1e-2
+    assert np.max(np.abs(G_jac['goods_mkt'][inp] @ dx)) < 1e-8
 
 
 @pytest.mark.parametrize('rho', [0.0, 0.61, 0.9])

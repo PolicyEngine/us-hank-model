@@ -24,6 +24,32 @@ Market clearing: asset market 3.2e-13 (a solver target), goods market 3.3e-08
 (**untargeted** — it holds only by Walras' law, so it is the honest measure of
 steady-state accuracy and is five orders looser than the asset market).
 
+**Goods market along a shock.** The residual is below 1e-9 of output for the
+shocks tested. Until 24 December 2026 it was up to 9e-5, because the toolkit's
+market-clearing block charges the liquidity cost ω on this quarter's liquid
+assets. The paper charges it on last quarter's (online appendix B.3, Market
+Clearing), as the budget constraints require. `model.mkt_clearing` now does
+the same. The equation is not a target, so no response changed.
+
+**Grid refinement: the 1% target is missed.** `scripts/grid_refinement.py`
+doubles the household grids, recalibrates β and χ1 to the same targets and
+compares impact responses. CI recomputes it on every pull request.
+
+| Change in the impact response | Output | Consumption | Investment |
+|---|---|---|---|
+| Monetary, −25bp a quarter, ρ 0.61 | +1.8% | +1.4% | +2.0% |
+| Spending, +1% of GDP, ρ 0.8 | **−5.9%** (0.175 to 0.165) | +0.9% | +1.4% |
+| Productivity, +0.01, ρ 0.9 | +1.0% | +1.1% | +0.9% |
+
+The 70-point illiquid grid causes it: doubling that alone changes the spending
+response by 5.7%. Doubling it again takes the total to 7.7% (a multiplier of
+0.162), so the change is shrinking but had not stopped. The spending figure is
+large partly because the response itself is small. The grid is the paper's, so
+it was kept: a finer one would no longer reproduce Table B.III. That also
+limits what the χ1 match shows. On the doubled grids the same targets need
+χ1 = 6.658, not 6.416, and β = 0.977, not 0.976. The strict expected failure in
+`tests/test_grid_refinement.py` will flag any change that meets the target.
+
 The household block at full grids reproduces the upstream regression targets
 (A, B, UCE) bit for bit; those are verbatim from `sequence-jacobian` v1.0.0's
 `tests/base/test_two_asset.py`, and that test is *partial* equilibrium at the
@@ -124,7 +150,9 @@ numbers are first-order" in [SHOCKS.md](SHOCKS.md).
 | Impact consumption, Fig. 7a shock, % of steady-state output | 0.864 / 0.808 vs 0.86 / 0.81 (Econometrica) | `test_published_magnitude.py` | matches only on a reading inferred from the match |
 | Same responses, % of steady-state consumption | 1.485 / 1.388 vs 1.46 / 1.36 (w26123) | `test_published_magnitude.py` | within about 2%; working-paper value not rechecked on 24 December 2026 |
 | Z, α, μp, τ match Table B.III | 0.4677898, 0.3299492, 1.0152284, 0.3560606 | `test_steady_state.py` | closed-form in inputs |
-| Goods market clears (untargeted) | 3.3e-08 (gated below 1e-7) | `test_steady_state.py::test_market_clearing_residual_magnitudes` | identity or property test |
+| Impact responses move less than 1% when grids double | **not met**: 5.9% | `test_grid_refinement.py`, `results/grid_refinement.json` | known miss, reported |
+| Goods market clears along a shock (untargeted) | below 1e-9 (gated at 1e-8) | `test_scenarios.py::test_equilibrium_conditions_hold_along_every_shock` | identity or property test |
+| Goods market clears in the steady state (untargeted) | 3.3e-08 (gated below 1e-7) | `test_steady_state.py::test_market_clearing_residual_magnitudes` | identity or property test |
 | G is labour-tax financed period by period | 1e-12 | `test_shocks.py::test_fiscal_spending_is_tax_financed_not_deficit_financed` | identity or property test |
 | Linearity, r₀ = −(1 + r)π₀, household budget, ss fixed point | — | `test_shocks.py` (linearity), `test_scenarios.py`, `test_spending_mechanism.py` | identity or property test |
 | Monetary reference shock: Y / C / I / π / i on impact | 0.493 / 0.300 / 1.698 / 0.079 / −0.132 | `test_scenarios.py::test_monetary_reference_shock_is_pinned` | regression pin, no external benchmark |

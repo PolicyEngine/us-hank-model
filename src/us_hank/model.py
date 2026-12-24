@@ -17,7 +17,7 @@ Shock kinds exposed here: 'monetary', 'fiscal_spending', 'productivity'.
 from __future__ import annotations
 
 import numpy as np
-from sequence_jacobian import combine, create_model
+from sequence_jacobian import combine, create_model, simple
 from sequence_jacobian.examples import two_asset as ta
 
 # Paper calibration with PRODUCTION grids (nB=50, nA=70, nK=50), unlike the
@@ -103,6 +103,14 @@ SHOCK_UNITS = {
     },
 }
 
+#: Quarterly AR(1) persistence of the reference monetary shock. It is the
+#: value in the authors' own one-asset notebook (sequence-jacobian,
+#: notebooks/hank.ipynb, section 5.1: ``rho_r, sig_r = 0.61, -0.01/4``; opened
+#: 24 December 2026). It is not in the 2021 paper, whose Figure 7a uses 0.6,
+#: and it is not an estimate. It is below the persistence, about 0.752, above
+#: which an intercept cut raises the policy rate on impact.
+REFERENCE_MONETARY_PERSISTENCE = 0.61
+
 #: The model period is a quarter, so rates are quarterly rates.
 PERIODS_PER_YEAR = 4
 
@@ -151,6 +159,23 @@ def size_from_pct_of_ss(kind: str, pct: float, ss=None) -> float:
     return pct / size_pct_of_ss(kind, 1.0, ss=ss)
 
 
+@simple
+def mkt_clearing(p, A, B, Bg, C, I, G, CHI, psip, omega, Y):
+    """The toolkit's market-clearing block with the liquidity cost dated as in
+    the paper: omega times LAST quarter's liquid assets, because the spread
+    omega is taken out of the return on balances carried into the quarter
+    (ABRS 2021, online appendix B.3, Market Clearing).
+
+    Toolkit 1.0.0 uses this quarter's balances. ``goods_mkt`` is not a target,
+    so no response depends on it, but with that timing the goods market missed
+    by up to 9e-5 of output along a monetary shock instead of 1e-10.
+    """
+    wealth = A + B
+    asset_mkt = p + Bg - wealth
+    goods_mkt = C + I + G + CHI + psip + omega * B(-1) - Y
+    return asset_mkt, wealth, goods_mkt
+
+
 def build_models():
     """Build (ss_model, model) DAGs, mirroring two_asset.dag() block structure."""
     if 'models' in _CACHE:
@@ -162,10 +187,10 @@ def build_models():
         solver='broyden_custom')
     blocks = [household, ta.pricing_solved, ta.arbitrage_solved,
               production_solved, ta.dividend, ta.taylor, ta.fiscal,
-              ta.share_value, ta.finance, ta.wage, ta.union, ta.mkt_clearing]
+              ta.share_value, ta.finance, ta.wage, ta.union, mkt_clearing]
     model = create_model(blocks, name='Two-Asset HANK')
     blocks_ss = [household, ta.partial_ss, ta.dividend, ta.taylor, ta.fiscal,
-                 ta.share_value, ta.finance, ta.union_ss, ta.mkt_clearing]
+                 ta.share_value, ta.finance, ta.union_ss, mkt_clearing]
     ss_model = create_model(blocks_ss, name='Two-Asset HANK SS')
     _CACHE['models'] = (ss_model, model)
     return ss_model, model
