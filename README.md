@@ -15,7 +15,7 @@ nK=50) rather than the toolkit's demo grids.
 |---|---|---|
 | Steady-state parameters | Six of seven solved parameters match ABRS (2021) Table B.III to the last published digit; the seventh (φ) matches after a wage-markup convention conversion. Only β, χ1 and φ test the household solve; Z, α, μp and τ are closed-form in the inputs | [VALIDATION.md](docs/VALIDATION.md) |
 | Calibration targets | Y, K, r, total wealth, Bg and G are **inputs**, imposed by construction, not results | [VALIDATION.md](docs/VALIDATION.md) |
-| Impulse-response magnitudes | The one magnitude the paper states (impact consumption after a monetary shock, Fig. 7a) is matched within about 2%, reading the shock in annualised points, which the paper does not state. Every other response is sign-checked and regression-pinned only | [VALIDATION.md](docs/VALIDATION.md) |
+| Impulse-response magnitudes | The one magnitude the paper states (impact consumption after a monetary shock, Fig. 7a) is matched to the printed digits (0.86%, 0.81%), reading the shock in annualised points and the response in % of steady-state output. Both units are inferred; read as a % of consumption the response would miss by 73%. Every other response is sign-checked and regression-pinned only | [VALIDATION.md](docs/VALIDATION.md) |
 | MPCs and hand-to-mouth share | This implementation's own numbers; ABRS report neither | [DISTRIBUTIONAL.md](docs/DISTRIBUTIONAL.md) |
 
 ## Install
@@ -62,7 +62,7 @@ impact unless stated.
 | Result | Value | Backed by |
 |---|---|---|
 | Monetary, −25bp/quarter intercept cut, ρ 0.61 | Y +0.493%, C +0.300%, I +1.698%, π +0.079pp/q, policy rate −0.132pp | regression pin, `tests/test_scenarios.py` |
-| Fig. 7a shock (−5pp annualised, ρ 0.6): consumption | 1.485% linear, 1.388% nonlinear (paper: 1.46%, 1.36%) | `tests/test_published_magnitude.py` |
+| Fig. 7a shock (−5pp annualised, ρ 0.6): consumption, % of steady-state output | 0.864 linear, 0.808 nonlinear (Econometrica: 0.86, 0.81). As a % of consumption: 1.485, 1.388 | `tests/test_published_magnitude.py` |
 | G +1% of GDP, ρ 0.8: impact / 20-quarter multiplier | 0.175 / −0.015 (nonlinear impact 0.251) | regression pin, `tests/test_scenarios.py` |
 | G +1% of GDP, ρ 0.9: impact / 20-quarter multiplier | 0.075 / −0.032 | regression pin, `tests/test_scenarios.py` |
 | Quarterly MPC, windfall 25% of income (~$6,200 per household) | 0.058 | `tests/test_distributional.py` |
@@ -111,7 +111,12 @@ pytest                # fast: fiscal paths, one-asset, determinism, β-het demo 
 pytest --runslow      # full production-grid validation (about 5 minutes on CI)
 ```
 
-CI runs both on every pull request, on Python 3.11, 3.12 and 3.15. The
+`results/evaluation.json` holds this model's rows of the PolicyEngine Macro
+evaluation contract: each value, its benchmark and what the row does not show.
+`python scripts/build_evaluation.py` writes it from a fresh solve (about two
+minutes) and `--check` fails if it is stale.
+
+CI runs all of these on every pull request, on Python 3.11, 3.12 and 3.15. The
 `--runslow` gate covers the published-parameter comparison, market-clearing
 residual magnitudes, the paper's one stated impulse-response magnitude, IRF
 signs for all three shock kinds in both directions, exact linearity, the

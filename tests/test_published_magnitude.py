@@ -18,6 +18,14 @@ Measured locally on 16 Nov 2026 (production grids, T=300, sequence-jacobian
 convention (see docs/VALIDATION.md, "phi and the wage-markup convention"):
 with kappaw x muw**2, the paper-era form, the linear response is 1.468.
 
+The published Econometrica text (pp. 2404-2405, opened 24 Dec 2026) prints
+different numbers for the same exercise: 0.86% linear and 0.81% nonlinear.
+They are the same responses in another unit, 100 x the level change with
+steady-state output equal to 1: this model gives 0.864 and 0.808. As a % of
+steady-state consumption (0.582 of output) it gives 1.485 and 1.388, the
+working-paper scale. The unit is inferred from the match; the figure's axis
+says "% deviation from ss". The working paper could not be opened that day.
+
 Only consumption on impact to this one shock is compared. Output,
 investment, inflation and fiscal responses have no published magnitude.
 """
@@ -34,6 +42,8 @@ RHO = 0.6
 SHOCK = -0.05 / 4              # -5pp annualised, as a quarterly rstar level
 PAPER_LINEAR = 1.46
 PAPER_NONLINEAR = 1.36
+ECONOMETRICA_LINEAR = 0.86     # % of steady-state output, see above
+ECONOMETRICA_NONLINEAR = 0.81
 
 
 def _c0_linear(ss, G, size):
@@ -66,6 +76,19 @@ def test_linear_impact_consumption_matches_the_paper(responses):
 
 def test_nonlinear_impact_consumption_matches_the_paper(responses):
     assert responses['nonlinear'] == pytest.approx(PAPER_NONLINEAR, rel=0.03)
+
+
+def test_impact_consumption_matches_the_econometrica_text(ss, responses):
+    """Both published numbers, to the last printed digit, once consumption is
+    measured in % of steady-state output. Read as % of steady-state
+    consumption, 1.485 misses 0.86 by 73%: the match depends on the unit."""
+    share = ss['C'] / ss['Y']
+    assert share == pytest.approx(0.5821, abs=1e-4)
+    assert responses['linear'] * share == pytest.approx(
+        ECONOMETRICA_LINEAR, abs=0.005)
+    assert responses['nonlinear'] * share == pytest.approx(
+        ECONOMETRICA_NONLINEAR, abs=0.005)
+    assert responses['linear'] / ECONOMETRICA_LINEAR > 1.7
 
 
 def test_nonlinear_to_linear_ratio_matches_the_paper(responses):
