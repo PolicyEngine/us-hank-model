@@ -41,9 +41,9 @@ STEADY_STATE_TARGETS = {'Y': 1.0, 'K': 10.0, 'r': 0.0125, 'B': 1.04,
                         'Bg': 2.8, 'G': 0.2}
 TOTAL_WEALTH = 14.0
 
-ABRS = ('Auclert, Bardoczy, Rognlie and Straub (2021), "Using the '
-        'Sequence-Space Jacobian to Solve and Estimate Heterogeneous-Agent '
-        'Models", Econometrica 89(5), 2375-2408')
+# Benchmark numbers, sources and locators are fixed in the registry; these
+# copies must equal it (tests/test_evaluation.py).
+ABRS = 'Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica'
 ABRS_APPENDIX_URL = (
     'https://econometricsociety.org/publications/econometrica/2021/09/01/'
     'using-sequence-space-jacobian-solve-and-estimate-heterogeneous/supp/'
@@ -105,10 +105,13 @@ def compute() -> dict:
 
 
 def _benchmark(kind, source=None, locator=None, url=None, quote=None,
-               value=None, low=None, high=None):
-    return {'kind': kind, 'value': value, 'low': low, 'high': high,
-            'source': source, 'locator': locator, 'url': url, 'quote': quote,
-            'opened': OPENED if source else None, 'approx': False}
+               value=None, low=None, high=None, printed=None):
+    out = {'kind': kind, 'value': value, 'low': low, 'high': high,
+           'source': source, 'locator': locator, 'url': url, 'quote': quote,
+           'opened': OPENED if source else None, 'approx': False}
+    if printed is not None:
+        out['printed'] = printed
+    return out
 
 
 def _none():
@@ -129,9 +132,9 @@ def build(v: dict) -> dict:
         _check(
             'beta_calibrated', 'held_out', v['beta'],
             'quarterly discount factor',
-            _benchmark('point', ABRS + ', online appendix',
+            _benchmark('point', ABRS,
                        'Table B.III, appendix p. 10', ABRS_APPENDIX_URL,
-                       'Discount factor 0.976', value=0.976),
+                       'Discount factor 0.976', value=0.976, printed='0.976'),
             'tests/test_steady_state.py::test_internally_calibrated_'
             'parameters_match_published_table',
             '''Solved numerically so that the asset market clears at a 1.25%
@@ -141,9 +144,9 @@ def build(v: dict) -> dict:
         _check(
             'chi1_calibrated', 'held_out', v['chi1'],
             'portfolio adjustment cost scale, model units',
-            _benchmark('point', ABRS + ', online appendix',
+            _benchmark('point', ABRS,
                        'Table B.III, appendix p. 10', ABRS_APPENDIX_URL,
-                       'Portfolio adj. cost scale 6.416', value=6.416),
+                       'Portfolio adj. cost scale 6.416', value=6.416, printed='6.416'),
             'tests/test_steady_state.py::test_internally_calibrated_'
             'parameters_match_published_table',
             '''Solved numerically so that liquid assets equal 1.04 of quarterly
@@ -156,31 +159,28 @@ def build(v: dict) -> dict:
             _benchmark('point', ABRS, 'Figure 7(a) and text, pp. 2404-2405',
                        'https://par.nsf.gov/servlets/purl/10310133',
                        '0.81% on impact, rather than 0.86%', value=0.86),
-            'tests/test_published_magnitude.py::test_impact_consumption_'
-            'matches_the_econometrica_text',
+            'tests/test_published_magnitude.py::test_econometrica_'
+            'impact_consumption_under_both_unit_readings',
             f'''Shock: -5pp to the Taylor rule, quarterly persistence 0.6, read
-            as annualised (-1.25pp a quarter). UNITS ARE INFERRED. The figure
-            axis says "% deviation from ss". The model matches 0.86 (and the
-            nonlinear 0.81) only if that means 100 times the level change with
-            steady-state output equal to 1. As a % of steady-state consumption
-            the model gives {v['c0_pct_of_consumption']:.3f}, which would fail.
-            Earlier versions of this repository compared that figure with 1.46%
-            in the NBER working paper (w26123), which could not be opened on
-            24 December 2026. Consumption on impact only; no other variable or
-            horizon is compared.'''),
+            as annualised (-1.25pp a quarter). THE UNITS ARE NOT SETTLED by the
+            sources opened. The figure axis says "% deviation from ss".
+            Reading 1, 100 times the level change with steady-state output
+            equal to 1: the model gives {v['c0_pct_of_output']:.3f} against
+            0.86. Reading 2, % of steady-state consumption, the literal reading
+            of the axis: the model gives {v['c0_pct_of_consumption']:.3f},
+            {100 * (v['c0_pct_of_consumption'] / 0.86 - 1):.0f}% too high.
+            Reading 1 was picked because it matches, so it is not independent
+            evidence. See docs/VALIDATION.md. Consumption on impact only.'''),
         _check(
             'spending_multiplier_impact', 'held_out', v['multiplier_impact'],
             'change in output per unit of spending on impact, linear solution',
             _benchmark('range',
-                       'Ramey (2019), "Ten Years After the Financial Crisis: '
-                       'What Have We Learned from the Renaissance in Fiscal '
-                       'Research?", Journal of Economic Perspectives 33(2), '
-                       '89-114',
-                       'p. 90; estimates in Table 1, p. 102',
-                       'https://escholarship.org/content/qt6cd687wc/'
-                       'qt6cd687wc.pdf',
-                       'lie in a surprisingly narrow range of 0.6 to 1',
-                       low=0.6, high=1.0),
+                       'Ramey (2019), Journal of Economic Perspectives 33(2)',
+                       'Abstract, p. 89',
+                       'https://www.aeaweb.org/articles?id=10.1257/'
+                       'jep.33.2.89',
+                       'a fairly narrow range, 0.6 to 1 for spending '
+                       'multipliers', low=0.6, high=1.0),
             'tests/test_scenarios.py::test_spending_tax_path_and_multiplier_'
             'are_pinned',
             f'''Spending up 1% of quarterly GDP, persistence 0.8, paid for in
@@ -197,10 +197,8 @@ def build(v: dict) -> dict:
             'mpc_500_quarterly', 'held_out', v['mpc_500'],
             'share of a $500 per household windfall consumed in the quarter',
             _benchmark('range',
-                       'Borusyak, Jaravel and Spiess (2024), "Revisiting Event '
-                       'Study Designs: Robust and Efficient Estimation", '
-                       'Review of Economic Studies 91(6), 3253-3285, '
-                       'summarising earlier US rebate studies',
+                       'Earlier rebate studies as summarised in Borusyak, '
+                       'Jaravel and Spiess (2024)',
                        'arXiv:2108.12419, pp. 5 and 32',
                        'https://arxiv.org/pdf/2108.12419',
                        'quarterly MPX for nondurable expenditure range from '
@@ -212,8 +210,7 @@ def build(v: dict) -> dict:
             households. The range is the one this repository already used. The
             same paper's own estimates are lower: 8-11% for nondurables, and a
             model-consistent MPC of 7.8-11.4% (Table 3, p. 33), which would
-            contain this value. The verdict therefore depends on which studies
-            are used. Reason for the low value: half of households are at the
+            contain this value. The evidence is disputed. Reason for the low value: half of households are at the
             liquid borrowing limit, but most hold illiquid wealth and put most
             of a rebate there, because small portfolio changes cost almost
             nothing (tests/test_refined_mpc.py). Not recalibrated.'''),
@@ -234,9 +231,10 @@ def build(v: dict) -> dict:
             'nonlinear_at_1pct_of_gdp',
             f'''Spending up 1% of GDP (persistence 0.8):
             {v['gap_spending']:.3f}. Monetary easing of 25bp a quarter
-            (persistence 0.61): {v['gap_monetary']:.3f}. The published
-            responses are linear, so the spending multiplier is understated for
-            a rise of this size. In one earlier run at 2% of GDP the nonlinear
+            (persistence 0.61): {v['gap_monetary']:.3f}. model.shock is
+            linear, so it gives a spending multiplier of
+            {v['multiplier_impact']:.3f} where the nonlinear model gives
+            {v['multiplier_impact_nonlinear']:.3f}. In one earlier run at 2% of GDP the nonlinear
             solve did not converge (docs/SHOCKS.md).'''),
         _check(
             'steady_state_targets', 'calibration_target',

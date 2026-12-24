@@ -15,12 +15,13 @@
     "value": 0.976,
     "low": null,
     "high": null,
-    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), \"Using the Sequence-Space Jacobian to Solve and Estimate Heterogeneous-Agent Models\", Econometrica 89(5), 2375-2408, online appendix",
+    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica",
     "locator": "Table B.III, appendix p. 10",
     "url": "https://econometricsociety.org/publications/econometrica/2021/09/01/using-sequence-space-jacobian-solve-and-estimate-heterogeneous/supp/ecta200326-sup-0001-onlineappendix.pdf",
     "quote": "Discount factor 0.976",
     "opened": "2026-12-24",
-    "approx": false
+    "approx": false,
+    "printed": "0.976"
    },
    "evidence": {
     "path": "scripts/build_evaluation.py",
@@ -39,12 +40,13 @@
     "value": 6.416,
     "low": null,
     "high": null,
-    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), \"Using the Sequence-Space Jacobian to Solve and Estimate Heterogeneous-Agent Models\", Econometrica 89(5), 2375-2408, online appendix",
+    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica",
     "locator": "Table B.III, appendix p. 10",
     "url": "https://econometricsociety.org/publications/econometrica/2021/09/01/using-sequence-space-jacobian-solve-and-estimate-heterogeneous/supp/ecta200326-sup-0001-onlineappendix.pdf",
     "quote": "Portfolio adj. cost scale 6.416",
     "opened": "2026-12-24",
-    "approx": false
+    "approx": false,
+    "printed": "6.416"
    },
    "evidence": {
     "path": "scripts/build_evaluation.py",
@@ -63,7 +65,7 @@
     "value": 0.86,
     "low": null,
     "high": null,
-    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), \"Using the Sequence-Space Jacobian to Solve and Estimate Heterogeneous-Agent Models\", Econometrica 89(5), 2375-2408",
+    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica",
     "locator": "Figure 7(a) and text, pp. 2404-2405",
     "url": "https://par.nsf.gov/servlets/purl/10310133",
     "quote": "0.81% on impact, rather than 0.86%",
@@ -72,9 +74,9 @@
    },
    "evidence": {
     "path": "scripts/build_evaluation.py",
-    "test": "tests/test_published_magnitude.py::test_impact_consumption_matches_the_econometrica_text"
+    "test": "tests/test_published_magnitude.py::test_econometrica_impact_consumption_under_both_unit_readings"
    },
-   "note": "Shock: -5pp to the Taylor rule, quarterly persistence 0.6, read as annualised (-1.25pp a quarter). UNITS ARE INFERRED. The figure axis says \"% deviation from ss\". The model matches 0.86 (and the nonlinear 0.81) only if that means 100 times the level change with steady-state output equal to 1. As a % of steady-state consumption the model gives 1.485, which would fail. Earlier versions of this repository compared that figure with 1.46% in the NBER working paper (w26123), which could not be opened on 24 December 2026. Consumption on impact only; no other variable or horizon is compared."
+   "note": "Shock: -5pp to the Taylor rule, quarterly persistence 0.6, read as annualised (-1.25pp a quarter). THE UNITS ARE NOT SETTLED by the sources opened. The figure axis says \"% deviation from ss\". Reading 1, 100 times the level change with steady-state output equal to 1: the model gives 0.864 against 0.86. Reading 2, % of steady-state consumption, the literal reading of the axis: the model gives 1.485, 73% too high. Reading 1 was picked because it matches, so it is not independent evidence. See docs/VALIDATION.md. Consumption on impact only."
   },
   {
    "id": "spending_multiplier_impact",
@@ -87,10 +89,10 @@
     "value": null,
     "low": 0.6,
     "high": 1.0,
-    "source": "Ramey (2019), \"Ten Years After the Financial Crisis: What Have We Learned from the Renaissance in Fiscal Research?\", Journal of Economic Perspectives 33(2), 89-114",
-    "locator": "p. 90; estimates in Table 1, p. 102",
-    "url": "https://escholarship.org/content/qt6cd687wc/qt6cd687wc.pdf",
-    "quote": "lie in a surprisingly narrow range of 0.6 to 1",
+    "source": "Ramey (2019), Journal of Economic Perspectives 33(2)",
+    "locator": "Abstract, p. 89",
+    "url": "https://www.aeaweb.org/articles?id=10.1257/jep.33.2.89",
+    "quote": "a fairly narrow range, 0.6 to 1 for spending multipliers",
     "opened": "2026-12-24",
     "approx": false
    },
@@ -111,7 +113,7 @@
     "value": null,
     "low": 0.15,
     "high": 0.25,
-    "source": "Borusyak, Jaravel and Spiess (2024), \"Revisiting Event Study Designs: Robust and Efficient Estimation\", Review of Economic Studies 91(6), 3253-3285, summarising earlier US rebate studies",
+    "source": "Earlier rebate studies as summarised in Borusyak, Jaravel and Spiess (2024)",
     "locator": "arXiv:2108.12419, pp. 5 and 32",
     "url": "https://arxiv.org/pdf/2108.12419",
     "quote": "quarterly MPX for nondurable expenditure range from 15-25%",
@@ -122,7 +124,7 @@
     "path": "scripts/build_evaluation.py",
     "test": "tests/test_refined_mpc.py::test_refined_rebate_mpcs_are_pinned_and_still_below_the_literature"
    },
-   "note": "Unexpected liquid windfall at steady-state prices, on a refined liquid grid. Dollars are scaled by US GDP of $31tn and 133m households. The range is the one this repository already used. The same paper's own estimates are lower: 8-11% for nondurables, and a model-consistent MPC of 7.8-11.4% (Table 3, p. 33), which would contain this value. The verdict therefore depends on which studies are used. Reason for the low value: half of households are at the liquid borrowing limit, but most hold illiquid wealth and put most of a rebate there, because small portfolio changes cost almost nothing (tests/test_refined_mpc.py). Not recalibrated."
+   "note": "Unexpected liquid windfall at steady-state prices, on a refined liquid grid. Dollars are scaled by US GDP of $31tn and 133m households. The range is the one this repository already used. The same paper's own estimates are lower: 8-11% for nondurables, and a model-consistent MPC of 7.8-11.4% (Table 3, p. 33), which would contain this value. The evidence is disputed. Reason for the low value: half of households are at the liquid borrowing limit, but most hold illiquid wealth and put most of a rebate there, because small portfolio changes cost almost nothing (tests/test_refined_mpc.py). Not recalibrated."
   },
   {
    "id": "grid_refinement_max_change",
@@ -170,7 +172,7 @@
     "path": "scripts/build_evaluation.py",
     "test": "tests/test_scenarios.py::test_spending_multiplier_is_strongly_nonlinear_at_1pct_of_gdp"
    },
-   "note": "Spending up 1% of GDP (persistence 0.8): 0.301. Monetary easing of 25bp a quarter (persistence 0.61): 0.036. The published responses are linear, so the spending multiplier is understated for a rise of this size. In one earlier run at 2% of GDP the nonlinear solve did not converge (docs/SHOCKS.md)."
+   "note": "Spending up 1% of GDP (persistence 0.8): 0.301. Monetary easing of 25bp a quarter (persistence 0.61): 0.036. model.shock is linear, so it gives a spending multiplier of 0.175 where the nonlinear model gives 0.251. In one earlier run at 2% of GDP the nonlinear solve did not converge (docs/SHOCKS.md)."
   },
   {
    "id": "steady_state_targets",

@@ -23,11 +23,12 @@ Added
 - `scripts/build_evaluation.py` and `results/evaluation.json`: this model's
   rows of the PolicyEngine Macro evaluation contract, recomputed in CI with
   `--check`. The spending multiplier (0.175) and the $500 MPC (0.104) are
-  below their benchmark ranges (0.6 to 1, and 0.15 to 0.25).
+  below the cited ranges (0.6 to 1, and 0.15 to 0.25).
 - The Fig. 7a consumption response is now also compared with the published
   Econometrica text, 0.86% and 0.81%. It matches in % of steady-state output
-  (0.864 and 0.808). The 1.46% and 1.36% quoted before are from the working
-  paper, on a different scale.
+  (0.864 and 0.808) and misses by 73% in % of consumption (1.485). The paper
+  does not settle the unit, so the docs no longer claim a match. The 1.46% and
+  1.36% quoted before are from the working paper and were not rechecked.
 - `model.annualised_bp`, `model.monetary_size`, `model.size_pct_of_ss` and
   `model.size_from_pct_of_ss` convert between `size` and annualised basis
   points or a percentage of the steady state. A comment in `model.py`

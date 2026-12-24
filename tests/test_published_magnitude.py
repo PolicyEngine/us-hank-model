@@ -20,11 +20,12 @@ with kappaw x muw**2, the paper-era form, the linear response is 1.468.
 
 The published Econometrica text (pp. 2404-2405, opened 24 Dec 2026) prints
 different numbers for the same exercise: 0.86% linear and 0.81% nonlinear.
-They are the same responses in another unit, 100 x the level change with
-steady-state output equal to 1: this model gives 0.864 and 0.808. As a % of
-steady-state consumption (0.582 of output) it gives 1.485 and 1.388, the
-working-paper scale. The unit is inferred from the match; the figure's axis
-says "% deviation from ss". The working paper could not be opened that day.
+As 100 x the level change, with steady-state output equal to 1, this model
+gives 0.864 and 0.808. As a % of steady-state consumption (0.582 of output)
+it gives 1.485 and 1.388, near the working-paper numbers. The figure's axis
+says "% deviation from ss", which reads as the second. The unit is NOT
+settled: see docs/VALIDATION.md. The working paper could not be opened that
+day, so 1.46% and 1.36% are carried over, not rechecked.
 
 Only consumption on impact to this one shock is compared. Output,
 investment, inflation and fiscal responses have no published magnitude.
@@ -78,10 +79,12 @@ def test_nonlinear_impact_consumption_matches_the_paper(responses):
     assert responses['nonlinear'] == pytest.approx(PAPER_NONLINEAR, rel=0.03)
 
 
-def test_impact_consumption_matches_the_econometrica_text(ss, responses):
-    """Both published numbers, to the last printed digit, once consumption is
-    measured in % of steady-state output. Read as % of steady-state
-    consumption, 1.485 misses 0.86 by 73%: the match depends on the unit."""
+def test_econometrica_impact_consumption_under_both_unit_readings(
+        ss, responses):
+    """The sources opened do not settle the unit, so both readings are kept.
+    In % of steady-state output both published numbers match to the last
+    printed digit. In % of steady-state consumption, the literal reading of
+    the axis, 1.485 misses 0.86 by 73%."""
     share = ss['C'] / ss['Y']
     assert share == pytest.approx(0.5821, abs=1e-4)
     assert responses['linear'] * share == pytest.approx(

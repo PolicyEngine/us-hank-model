@@ -60,7 +60,7 @@ paper's monetary shock is 1.468% under the multiplying form against 1.485%
 here (see the next paragraph); nothing else is. The test suite asserts
 vphi·μw² against 2.073 and states the convention.
 
-**IRF signs are checked; one stated magnitude is matched, with inferred units.**
+**IRF signs are checked; one stated magnitude is compared, with unsettled units.**
 Monetary easing is expansionary, tax-financed G crowds out C and I under an
 active Taylor rule, and TFP shocks are expansionary and disinflationary — all
 gated by tests. ABRS (2021) plots no Y/C/I/π impulse responses for the
@@ -76,15 +76,33 @@ percentage points is inferred, since the quarterly reading gives 5.94%. Part
 of the linear gap is the wage-markup convention above (1.468% under the
 paper-era form). `tests/test_published_magnitude.py` gates these to 3%.
 
-The published Econometrica text (pp. 2404–2405, opened 24 December 2026)
-prints **0.86%** linear and **0.81%** nonlinear for this exercise, not 1.46%
-and 1.36%. The two sets agree if the published numbers are 100 times the level
-change in consumption, with steady-state output equal to 1. In that unit this
-model gives 0.864 and 0.808, which round to both published values. As a % of
-steady-state consumption (0.582 of output) it gives 1.485 and 1.388. The unit
-is inferred from the match: the figure's axis says "% deviation from ss", and
-read as a % of consumption the model would miss 0.86 by 73%. The working paper
-could not be opened that day, so its numbers were not rechecked.
+**The published paper prints different numbers, and its units are not
+settled.** The Econometrica text (pp. 2404–2405, opened 24 December 2026) says
+0.86% linear and 0.81% nonlinear for this exercise, not 1.46% and 1.36%. There
+are two readings of "% deviation from ss", the label on the axis of Fig. 7a:
+
+| Reading | Model, linear / nonlinear | Against 0.86 / 0.81 (Econometrica) | Against 1.46 / 1.36 (w26123, not rechecked) |
+|---|---|---|---|
+| % of steady-state consumption (the literal reading) | 1.485 / 1.388 | 73% / 71% too high | 1.7% / 2.1% too high |
+| 100 × level change, steady-state output = 1 | 0.864 / 0.808 | rounds to both | 41% too low |
+
+The two model figures differ only by C/Y = 0.582 in the steady state. So the
+model fits each version of the paper on one reading, and a different reading
+each time. What the sources say:
+
+- The article and its online appendix do not define the response's unit beyond
+  the axis label, and do not say whether −5pp is annualised.
+- The authors' public one-asset notebook plots `100 * C`, undivided, under the
+  same label. Consumption equals output there, so this does not decide it.
+- The replication archive named in the article
+  (`github.com/shade-econ/ssj-replication`) returned "not found" on 24
+  December 2026. The publisher's copy is a data-and-programs zip that was not
+  downloaded. Its Figure 7 code would settle the question.
+- The working paper could not be opened that day (the site refused automated
+  access), so its 1.46% and 1.36% were not rechecked.
+
+The second reading was chosen because it matches, so the match is not
+independent evidence and this is not an established replication.
 
 No other variable, horizon or shock is compared with a published magnitude:
 output, investment, inflation and the fiscal and productivity responses are
@@ -103,8 +121,8 @@ numbers are first-order" in [SHOCKS.md](SHOCKS.md).
 |---|---|---|---|
 | β, χ1 match Table B.III | 0.9762739, 6.4164196 | `test_steady_state.py::test_internally_calibrated_parameters_match_published_table` | matches a published value |
 | φ × μw² matches Table B.III | 2.0733059 | `test_steady_state.py::test_vphi_matches_published_table_in_the_working_paper_convention` | matches a published value (after the convention conversion) |
-| Impact consumption, Fig. 7a shock, % of steady-state output | 0.864 / 0.808 vs 0.86 / 0.81 (Econometrica) | `test_published_magnitude.py` | matches a published value (shock and response units inferred) |
-| Same responses, % of steady-state consumption | 1.485 / 1.388 vs 1.46 / 1.36 (w26123) | `test_published_magnitude.py` | working-paper value not rechecked on 24 December 2026 |
+| Impact consumption, Fig. 7a shock, % of steady-state output | 0.864 / 0.808 vs 0.86 / 0.81 (Econometrica) | `test_published_magnitude.py` | matches only on a reading inferred from the match |
+| Same responses, % of steady-state consumption | 1.485 / 1.388 vs 1.46 / 1.36 (w26123) | `test_published_magnitude.py` | within about 2%; working-paper value not rechecked on 24 December 2026 |
 | Z, α, μp, τ match Table B.III | 0.4677898, 0.3299492, 1.0152284, 0.3560606 | `test_steady_state.py` | closed-form in inputs |
 | Goods market clears (untargeted) | 3.3e-08 (gated below 1e-7) | `test_steady_state.py::test_market_clearing_residual_magnitudes` | identity or property test |
 | G is labour-tax financed period by period | 1e-12 | `test_shocks.py::test_fiscal_spending_is_tax_financed_not_deficit_financed` | identity or property test |

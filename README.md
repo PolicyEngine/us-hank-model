@@ -15,7 +15,7 @@ nK=50) rather than the toolkit's demo grids.
 |---|---|---|
 | Steady-state parameters | Six of seven solved parameters match ABRS (2021) Table B.III to the last published digit; the seventh (φ) matches after a wage-markup convention conversion. Only β, χ1 and φ test the household solve; Z, α, μp and τ are closed-form in the inputs | [VALIDATION.md](docs/VALIDATION.md) |
 | Calibration targets | Y, K, r, total wealth, Bg and G are **inputs**, imposed by construction, not results | [VALIDATION.md](docs/VALIDATION.md) |
-| Impulse-response magnitudes | The one magnitude the paper states (impact consumption after a monetary shock, Fig. 7a) is matched to the printed digits (0.86%, 0.81%), reading the shock in annualised points and the response in % of steady-state output. Both units are inferred; read as a % of consumption the response would miss by 73%. Every other response is sign-checked and regression-pinned only | [VALIDATION.md](docs/VALIDATION.md) |
+| Impulse-response magnitudes | **Not established.** The one magnitude the paper states (impact consumption after a monetary shock, Fig. 7a, 0.86%) is matched if it is in % of steady-state output (0.864) and missed by 73% if it is in % of consumption (1.485). The paper does not settle which. Every other response is sign-checked and regression-pinned only | [VALIDATION.md](docs/VALIDATION.md) |
 | MPCs and hand-to-mouth share | This implementation's own numbers; ABRS report neither | [DISTRIBUTIONAL.md](docs/DISTRIBUTIONAL.md) |
 
 ## Install
@@ -62,8 +62,8 @@ impact unless stated.
 | Result | Value | Backed by |
 |---|---|---|
 | Monetary, −25bp/quarter intercept cut, ρ 0.61 | Y +0.493%, C +0.300%, I +1.698%, π +0.079pp/q, policy rate −0.132pp | regression pin, `tests/test_scenarios.py` |
-| Fig. 7a shock (−5pp annualised, ρ 0.6): consumption, % of steady-state output | 0.864 linear, 0.808 nonlinear (Econometrica: 0.86, 0.81). As a % of consumption: 1.485, 1.388 | `tests/test_published_magnitude.py` |
-| G +1% of GDP, ρ 0.8: impact / 20-quarter multiplier | 0.175 / −0.015 (nonlinear impact 0.251) | regression pin, `tests/test_scenarios.py` |
+| Fig. 7a shock (−5pp annualised, ρ 0.6): consumption, linear / nonlinear | 0.864 / 0.808 in % of steady-state output; 1.485 / 1.388 in % of consumption (Econometrica: 0.86 / 0.81, unit not settled) | `tests/test_published_magnitude.py` |
+| G +1% of GDP, ρ 0.8: impact / 20-quarter multiplier | 0.175 / −0.015. **The linear impact figure is 30% below the nonlinear one, 0.251** | regression pin, `tests/test_scenarios.py` |
 | G +1% of GDP, ρ 0.9: impact / 20-quarter multiplier | 0.075 / −0.032 | regression pin, `tests/test_scenarios.py` |
 | Quarterly MPC, windfall 25% of income (~$6,200 per household) | 0.058 | `tests/test_distributional.py` |
 | Quarterly MPC, $500 / $1,000 / $1,500 per household | 0.104 / 0.091 / 0.083 | `tests/test_refined_mpc.py` |
@@ -81,8 +81,11 @@ Every claim with its test and status: [VALIDATION.md](docs/VALIDATION.md#every-c
   there is no deficit channel, so the multiplier must not be compared with
   deficit-financed ones. Output turns negative from quarter 3 at ρ 0.8; the
   mechanism is tested. Quote ρ with any multiplier.
-- **First-order**: responses are exactly linear in shock size. The model is
-  not: at 1% of GDP the nonlinear spending multiplier is 0.251, not 0.175.
+- **The linear multiplier understates a spending rise.** `model.shock` is
+  first-order. For G +1% of GDP (ρ 0.8) it gives an impact multiplier of 0.175,
+  where the model's own nonlinear solution gives 0.251: the linear answer is
+  30% too low. For a cut of the same size it is too high (0.175 against
+  0.125). A 25bp-per-quarter monetary easing is close to linear (4% gap).
 - **Peaks are on impact**: no hump-shaped responses.
 - **MPCs sit below the US rebate evidence** (0.15–0.25), even on a converged
   grid, because the illiquid adjustment cost has zero marginal cost at zero
