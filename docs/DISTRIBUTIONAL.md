@@ -43,7 +43,7 @@ which is 0.106 in model units, i.e. 10.6% of quarterly GDP per model
 household), giving an aggregate quarterly MPC of **0.058**. Mapped to US
 GDP (about $31T a year) that windfall is about $2,400 per head or about
 $6,200 per household —
-larger than the 2001 ($300–600) and 2008 (about $900 on average) rebates
+larger than the 2001 ($300–600) and 2008 (just under $1,000 on average) rebates
 the empirical MPC literature measures. MPCs fall with windfall size (the
 policy is concave, and a test asserts it), but the size mismatch explains
 little of the gap to the US empirical range of roughly **0.15–0.25**: at a

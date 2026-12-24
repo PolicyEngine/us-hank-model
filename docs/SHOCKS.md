@@ -132,14 +132,33 @@ entering the union's wage Phillips curve: a higher tax raises the wage the
 union sets, which pushes up wage and price inflation, and the Taylor rule
 answers with a higher real rate. If the tax is held out of wage setting
 (households still pay it), output stays positive every quarter, and the
-20-quarter cumulative multiplier is 0.73 instead of −0.015. A weaker Taylor
+20-quarter cumulative multiplier is 0.73 instead of −0.015 (both
+undiscounted; discounted, 0.73 and −0.009). A weaker Taylor
 rule (inflation coefficient 1.1 instead of 1.5; `phi` in the code, not the
 labour-disutility φ in [VALIDATION.md](VALIDATION.md)) also keeps output positive, while a coefficient
 of 3 makes output negative on impact. At rho 0.8 the impact multiplier is 0.175 and
-the cumulative multiplier over 20 quarters is −0.015. At rho 0.9 (PolicyEngine
+the cumulative multiplier over 20 quarters is −0.015, undiscounted. At rho 0.9 (PolicyEngine
 Macro's hosted default) they are 0.075 and −0.032. No published IRF for this
 calibration gates these numbers; `tests/test_scenarios.py` pins them as
 regression values only.
+
+### Discounted or not
+
+The 20-quarter cumulative multipliers here are **undiscounted**: the sum of
+the output response over the sum of the spending rise, quarters 0 to 19.
+Discounting both sums at the steady-state real rate, 1.25% a quarter, gives:
+
+| Default calibration | Undiscounted | Discounted |
+|---|---|---|
+| ρ 0.8 | −0.0151 | −0.0089 |
+| ρ 0.9 | −0.0323 | −0.0290 |
+
+Ramey (2019, JEP 33(2), pp. 95 and 101) defines the multiplier as a ratio of
+present values, and her Table 1 mixes present-value and undiscounted
+cumulative estimates. She says the choice hardly matters when output and
+spending move together. Here they do not: output changes sign in quarter 3,
+and discounting puts more weight on the early positive quarters. Both figures
+are close to zero and well below her 0.6 to 1.
 
 ## The spending numbers are first-order
 

@@ -81,6 +81,7 @@ def compute() -> dict:
     dg = size * rho ** np.arange(T)
     y_g_path = G['Y']['G'] @ dg
     y_g = float(y_g_path[0])
+    pv = (1 + float(ss['r'])) ** -np.arange(20.0)
     y_g_nl = float(_nonlinear(ss, 'G', dg)['Y'][0])
 
     windfall = (REBATE_DOLLARS / beta_het.Q_GDP_PER_HOUSEHOLD
@@ -96,7 +97,11 @@ def compute() -> dict:
         'c0_pct_of_output': 100 * dC / float(ss['Y']),
         'c0_pct_of_consumption': 100 * dC / float(ss['C']),
         'multiplier_impact': y_g / size,
+        # Undiscounted: total output over total spending, quarters 0-19.
         'multiplier_20q': float(y_g_path[:20].sum() / dg[:20].sum()),
+        # Present value: both sums discounted at the steady-state real rate.
+        'multiplier_20q_pv': float((pv * y_g_path[:20]).sum()
+                                   / (pv * dg[:20]).sum()),
         'multiplier_impact_nonlinear': y_g_nl / size,
         'mpc_500': distributional.refined_aggregate_mpc(ss, windfall),
         'gap_monetary': abs(y_mon - y_mon_nl) / abs(y_mon_nl),
@@ -207,8 +212,11 @@ def build(v: dict) -> dict:
             f'''Spending up 1% of quarterly GDP, persistence 0.8, paid for in
             full each quarter by a tax on labour. NOT LIKE FOR LIKE: Ramey's
             estimates are mostly cumulative over 0 to 20 quarters and mix ways
-            of paying. The model's 20-quarter cumulative multiplier is
-            {v['multiplier_20q']:.3f}; the nonlinear impact multiplier is
+            of paying. Her Table 1 mixes present-value and undiscounted
+            cumulative multipliers. The model's 20-quarter cumulative multiplier is
+            {v['multiplier_20q']:.4f} undiscounted and
+            {v['multiplier_20q_pv']:.4f} discounted at the 1.25% quarterly
+            steady-state real rate; the nonlinear impact multiplier is
             {v['multiplier_impact_nonlinear']:.3f}. All are below the range.
             Main reason, checked by a counterfactual: the labour tax raises the
             wage unions set, inflation rises and the Taylor rule raises the
@@ -229,8 +237,9 @@ def build(v: dict) -> dict:
             '''Unexpected liquid windfall at steady-state prices, on a refined
             liquid grid. Dollars are scaled by US GDP of $31tn and 133m
             households. The range is the one this repository already used. The
-            same paper's own estimates are lower: 8-11% for nondurables, and a
-            model-consistent MPC of 7.8-11.4% (Table 3, p. 33), which would
+            same paper's own estimates are lower: 8-11% for nondurables in the
+            text (p. 5), printed as 6.9-10.2% in Table 3 (p. 33), and a
+            model-consistent MPC of 7.8-11.4% (Table 3), which would
             contain this value. The evidence is disputed.
             Reason for the low value: half of households are at the liquid
             borrowing limit, but most hold illiquid wealth and put most of a

@@ -259,6 +259,9 @@ _Y_G = {
 }
 _CUM_G = {0.8: {4: 0.0802, 20: -0.0151, 40: -0.0244},
           0.9: {4: 0.0273, 20: -0.0323, 40: -0.0510}}
+# The 20-quarter figure with both sums discounted at the steady-state real
+# rate (CI, 25 Dec 2026). _CUM_G is undiscounted.
+_CUM_G_PV20 = {0.8: -0.00893, 0.9: -0.02901}
 
 
 @pytest.mark.parametrize('rho', [0.8, 0.9])
@@ -277,6 +280,9 @@ def test_spending_output_path_turns_negative_while_g_is_raised(ss, G_jac,
     for h, want in _CUM_G[rho].items():
         assert dY[:h].sum() / irf['shock'][:h].sum() == pytest.approx(
             want, abs=2e-3), h
+    pv = (1 + float(ss['r'])) ** -np.arange(20.0)
+    assert (pv * dY[:20]).sum() / (pv * irf['shock'][:20]).sum() == (
+        pytest.approx(_CUM_G_PV20[rho], abs=5e-4))
 
 
 def test_monetary_inflation_peaks_on_impact(ss, G_jac):

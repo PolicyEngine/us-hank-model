@@ -1,8 +1,8 @@
 """Two-asset HANK (Auclert, Bardoczy, Rognlie & Straub, Econometrica 2021).
 
 Builds the two-asset HANK DAG from ``sequence_jacobian.examples.two_asset``
-at the paper's PRODUCTION grid sizes (nB=50, nA=70, nK=50; the packaged
-example's ``dag()`` uses coarse demo grids), solves the steady state and the
+at PRODUCTION grid sizes (nB=50, nA=70, nK=50; the packaged example's
+``dag()`` uses coarse demo grids), solves the steady state and the
 general-equilibrium Jacobian, and produces linear impulse responses to
 stylized shocks.
 
@@ -22,6 +22,11 @@ from sequence_jacobian.examples import two_asset as ta
 
 # Paper calibration with PRODUCTION grids (nB=50, nA=70, nK=50), unlike the
 # packaged example dag() which uses nB=10, nA=16, nK=4 for demo speed.
+# Table B.III of the paper prints the grids nZ=3, nB=50 and nA=70. It prints
+# neither nK (points on the grid for the multiplier on the liquid borrowing
+# constraint) nor epsI (investment adjustment cost; the paper only estimates
+# it). nK=50 and epsI=4 are the values in the authors' toolkit notebook,
+# notebooks/two_asset.ipynb.
 PRODUCTION_CALIBRATION = {
     'Y': 1., 'N': 1.0, 'K': 10., 'r': 0.0125, 'rstar': 0.0125,
     'tot_wealth': 14, 'delta': 0.02, 'pi': 0.,
