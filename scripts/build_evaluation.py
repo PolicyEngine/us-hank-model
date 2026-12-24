@@ -1,0 +1,305 @@
+"""Write results/evaluation.json: every us-hank check in the evaluation contract.
+
+    python scripts/build_evaluation.py           # solve the model, write the file
+    python scripts/build_evaluation.py --check   # solve again, fail if it differs
+
+The contract (check ids, roles and pass rules) lives in PolicyEngine/macro,
+evaluation/registry.json. This file supplies values and benchmarks only; it
+does not work out verdicts. Every value is computed here from the packaged
+model at production grids (about two minutes). None is typed in.
+
+``--check`` compares computed values with a relative tolerance of 1e-5,
+because the last digits differ between platforms, and everything else exactly.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from us_hank import beta_het, distributional, model
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / 'results' / 'evaluation.json'
+REL_TOL = 1e-5
+T = 300
+OPENED = '2026-12-24'
+
+# The paper's Figure 7a shock: -5 annualised percentage points, quarterly
+# persistence 0.6, as a level change in the quarterly rule's intercept.
+PAPER_SHOCK = (model.monetary_size(-500), 0.6)
+MONETARY_REFERENCE = (-0.0025, 0.61)
+SPENDING_REFERENCE = (0.01, 0.8)     # 1% of quarterly GDP
+REBATE_DOLLARS = 500                 # per household
+
+STEADY_STATE_TARGETS = {'Y': 1.0, 'K': 10.0, 'r': 0.0125, 'B': 1.04,
+                        'Bg': 2.8, 'G': 0.2}
+TOTAL_WEALTH = 14.0
+
+# Benchmark numbers, sources and locators are fixed in the registry; these
+# copies must equal it (tests/test_evaluation.py).
+ABRS = 'Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica'
+ABRS_APPENDIX_URL = (
+    'https://econometricsociety.org/publications/econometrica/2021/09/01/'
+    'using-sequence-space-jacobian-solve-and-estimate-heterogeneous/supp/'
+    'ecta200326-sup-0001-onlineappendix.pdf')
+
+
+def _nonlinear(ss, instrument, path):
+    """Impact responses on the model's own nonlinear transition."""
+    _, dag = model.build_models()
+    nl = dag.solve_impulse_nonlinear(ss, model.UNKNOWNS, model.TARGETS,
+                                     {instrument: path})
+    worst = max(np.max(np.abs(nl[k])) for k in model.TARGETS)
+    if worst > 1e-7:
+        raise RuntimeError(f'nonlinear transition did not converge: {worst}')
+    return nl
+
+
+def compute() -> dict:
+    """Solve the model and return every number the file reports."""
+    ss = model.solve_steady_state()
+    G = model.solve_jacobian(ss, T=T)
+
+    size, rho = PAPER_SHOCK
+    drstar = size * rho ** np.arange(T)
+    dC = float((G['C']['rstar'] @ drstar)[0])
+
+    size, rho = MONETARY_REFERENCE
+    dr = size * rho ** np.arange(T)
+    y_mon = float((G['Y']['rstar'] @ dr)[0])
+    y_mon_nl = float(_nonlinear(ss, 'rstar', dr)['Y'][0])
+
+    size, rho = SPENDING_REFERENCE
+    dg = size * rho ** np.arange(T)
+    y_g_path = G['Y']['G'] @ dg
+    y_g = float(y_g_path[0])
+    y_g_nl = float(_nonlinear(ss, 'G', dg)['Y'][0])
+
+    windfall = (REBATE_DOLLARS / beta_het.Q_GDP_PER_HOUSEHOLD
+                / distributional.mean_quarterly_labour_income(ss))
+
+    misses = [abs(float(ss[k]) / v - 1)
+              for k, v in STEADY_STATE_TARGETS.items()]
+    misses.append(abs(float(ss['A'] + ss['B']) / TOTAL_WEALTH - 1))
+
+    return {
+        'beta': float(ss['beta']),
+        'chi1': float(ss['chi1']),
+        'c0_pct_of_output': 100 * dC / float(ss['Y']),
+        'c0_pct_of_consumption': 100 * dC / float(ss['C']),
+        'multiplier_impact': y_g / size,
+        'multiplier_20q': float(y_g_path[:20].sum() / dg[:20].sum()),
+        'multiplier_impact_nonlinear': y_g_nl / size,
+        'mpc_500': distributional.refined_aggregate_mpc(ss, windfall),
+        'gap_monetary': abs(y_mon - y_mon_nl) / abs(y_mon_nl),
+        'gap_spending': abs(y_g - y_g_nl) / abs(y_g_nl),
+        # Below solver tolerance the exact figure is noise, so report a bound.
+        'steady_state_miss': max(max(misses), 1e-10),
+    }
+
+
+def _benchmark(kind, source=None, locator=None, url=None, quote=None,
+               value=None, low=None, high=None, printed=None):
+    out = {'kind': kind, 'value': value, 'low': low, 'high': high,
+           'source': source, 'locator': locator, 'url': url, 'quote': quote,
+           'opened': OPENED if source else None, 'approx': False}
+    if printed is not None:
+        out['printed'] = printed
+    return out
+
+
+def _none():
+    return _benchmark('none')
+
+
+def _check(id_, role, value, unit, benchmark, test, note):
+    return {'id': id_, 'role': role,
+            'value': None if value is None else float(f'{value:.8g}'),
+            'unit': unit, 'interval': None, 'benchmark': benchmark,
+            'evidence': {'path': 'scripts/build_evaluation.py', 'test': test},
+            'note': ' '.join(note.split())}
+
+
+def build(v: dict) -> dict:
+    """The evaluation document for computed values ``v``."""
+    checks = [
+        _check(
+            'beta_calibrated', 'held_out', v['beta'],
+            'quarterly discount factor',
+            _benchmark('point', ABRS,
+                       'Table B.III, appendix p. 10', ABRS_APPENDIX_URL,
+                       'Discount factor 0.976', value=0.976, printed='0.976'),
+            'tests/test_steady_state.py::test_internally_calibrated_'
+            'parameters_match_published_table',
+            '''Solved numerically so that the asset market clears at a 1.25%
+            quarterly real rate, which is an input. The solver starts at the
+            published value, 0.976. It tests the household block; it says
+            nothing about whether the model fits US data.'''),
+        _check(
+            'chi1_calibrated', 'held_out', v['chi1'],
+            'portfolio adjustment cost scale, model units',
+            _benchmark('point', ABRS,
+                       'Table B.III, appendix p. 10', ABRS_APPENDIX_URL,
+                       'Portfolio adj. cost scale 6.416', value=6.416, printed='6.416'),
+            'tests/test_steady_state.py::test_internally_calibrated_'
+            'parameters_match_published_table',
+            '''Solved numerically so that liquid assets equal 1.04 of quarterly
+            output. The solver starts at 6.5, not at the published value. A
+            replication check, not evidence about US portfolios.'''),
+        _check(
+            'impact_consumption_paper', 'held_out', v['c0_pct_of_output'],
+            'change in consumption on impact, % of steady-state output, '
+            'linear solution',
+            _benchmark('point', ABRS, 'Figure 7(a) and text, pp. 2404-2405',
+                       'https://par.nsf.gov/servlets/purl/10310133',
+                       '0.81% on impact, rather than 0.86%', value=0.86),
+            'tests/test_published_magnitude.py::test_econometrica_'
+            'impact_consumption_under_both_unit_readings',
+            f'''Shock: -5pp to the Taylor rule, quarterly persistence 0.6, read
+            as annualised (-1.25pp a quarter). THE UNITS ARE NOT SETTLED by the
+            sources opened. The figure axis says "% deviation from ss".
+            Output reading (100 times the level change, steady-state output
+            equal to 1): the model gives {v['c0_pct_of_output']:.3f} against
+            0.86. Consumption reading (% of steady-state consumption, the
+            literal one): the model gives {v['c0_pct_of_consumption']:.3f},
+            about {100 * (v['c0_pct_of_consumption'] / 0.86 - 1):.0f}% above
+            0.86 but within 2% of the 1.46 in the NBER working paper (w26123,
+            quoted here since November 2026, not reopened). Neither version
+            states its unit. The output reading was picked because it matches,
+            so it is not independent evidence. See docs/VALIDATION.md.
+            Consumption on impact only.'''),
+        _check(
+            'spending_multiplier_impact', 'held_out', v['multiplier_impact'],
+            'change in output per unit of spending on impact, linear solution',
+            _benchmark('range',
+                       'Ramey (2019), Journal of Economic Perspectives 33(2)',
+                       'Abstract, p. 89',
+                       'https://www.aeaweb.org/articles?id=10.1257/'
+                       'jep.33.2.89',
+                       'a fairly narrow range, 0.6 to 1 for spending '
+                       'multipliers', low=0.6, high=1.0),
+            'tests/test_scenarios.py::test_spending_tax_path_and_multiplier_'
+            'are_pinned',
+            f'''Spending up 1% of quarterly GDP, persistence 0.8, paid for in
+            full each quarter by a tax on labour. NOT LIKE FOR LIKE: Ramey's
+            estimates are mostly cumulative over 0 to 20 quarters and mix ways
+            of paying. The model's 20-quarter cumulative multiplier is
+            {v['multiplier_20q']:.3f}; the nonlinear impact multiplier is
+            {v['multiplier_impact_nonlinear']:.3f}. All are below the range.
+            Main reason, checked by a counterfactual: the labour tax raises the
+            wage unions set, inflation rises and the Taylor rule raises the
+            real rate from the next quarter. With the tax kept out of wage setting the impact
+            multiplier is 0.68 (tests/test_spending_mechanism.py).'''),
+        _check(
+            'mpc_500_quarterly', 'held_out', v['mpc_500'],
+            'share of a $500 per household windfall consumed in the quarter',
+            _benchmark('range',
+                       'Earlier rebate studies as summarised in Borusyak, '
+                       'Jaravel and Spiess (2024)',
+                       'arXiv:2108.12419, pp. 5 and 32',
+                       'https://arxiv.org/pdf/2108.12419',
+                       'quarterly MPX for nondurable expenditure range from '
+                       '15-25%', low=0.15, high=0.25),
+            'tests/test_refined_mpc.py::test_refined_rebate_mpcs_are_pinned_'
+            'and_still_below_the_literature',
+            '''Unexpected liquid windfall at steady-state prices, on a refined
+            liquid grid. Dollars are scaled by US GDP of $31tn and 133m
+            households. The range is the one this repository already used. The
+            same paper's own estimates are lower: 8-11% for nondurables, and a
+            model-consistent MPC of 7.8-11.4% (Table 3, p. 33), which would
+            contain this value. The evidence is disputed.
+            Reason for the low value: half of households are at the liquid
+            borrowing limit, but most hold illiquid wealth and put most of a
+            rebate there, because small portfolio changes cost almost nothing.
+            That split comes from a test with a $1,000 rebate, not $500
+            (tests/test_refined_mpc.py). Not recalibrated.'''),
+        _check(
+            'grid_refinement_max_change', 'internal_check', None,
+            'largest relative change in the impact responses of output, '
+            'consumption and investment',
+            _none(), None,
+            '''Not computed yet. It needs a general-equilibrium solve with the
+            household grids doubled, which is planned as a separate CI job.'''),
+        _check(
+            'linear_vs_nonlinear_output', 'internal_check',
+            max(v['gap_monetary'], v['gap_spending']),
+            'gap between linear and nonlinear impact output, share of the '
+            'nonlinear response, larger of two reference shocks',
+            _none(),
+            'tests/test_scenarios.py::test_spending_multiplier_is_strongly_'
+            'nonlinear_at_1pct_of_gdp',
+            f'''Spending up 1% of GDP (persistence 0.8):
+            {v['gap_spending']:.3f}. Monetary easing of 25bp a quarter
+            (persistence 0.61): {v['gap_monetary']:.3f}. model.shock is
+            linear, so it gives a spending multiplier of
+            {v['multiplier_impact']:.3f} where the nonlinear model gives
+            {v['multiplier_impact_nonlinear']:.3f}. In one earlier run at 2% of GDP the nonlinear
+            solve did not converge (docs/SHOCKS.md).'''),
+        _check(
+            'steady_state_targets', 'calibration_target',
+            v['steady_state_miss'],
+            'largest relative miss across the targets (floor 1e-10)',
+            _none(),
+            'tests/test_steady_state.py::test_wealth_targets',
+            '''Quarterly output 1, capital 10, real rate 1.25% a quarter, total
+            wealth 14, government bonds 2.8, spending 0.2 and liquid assets
+            1.04. All are inputs, so hitting them proves nothing.'''),
+    ]
+    return {
+        'schema': 1,
+        'model_id': 'us-hank',
+        'generator': 'scripts/build_evaluation.py',
+        'data_vintage': 'none: calibrated model with no data vintage '
+                        '(sequence-jacobian 1.0.0, production grids)',
+        'checks': checks,
+    }
+
+
+def differences(want, got, path='') -> list[str]:
+    """Where two documents differ. Numbers in ``value`` may differ by REL_TOL;
+    everything else, including the figures quoted in notes, must be equal."""
+    if isinstance(want, dict) and isinstance(got, dict):
+        out = [f'{path}/{k}: missing on one side'
+               for k in sorted(set(want) ^ set(got))]
+        for k in want.keys() & got.keys():
+            out += differences(want[k], got[k], f'{path}/{k}')
+        return sorted(out)
+    if isinstance(want, list) and isinstance(got, list):
+        if len(want) != len(got):
+            return [f'{path}: {len(want)} items against {len(got)}']
+        return [d for i, (a, b) in enumerate(zip(want, got))
+                for d in differences(a, b, f'{path}[{i}]')]
+    if (path.endswith('/value') and isinstance(want, float)
+            and isinstance(got, float)
+            and math.isclose(want, got, rel_tol=REL_TOL)):
+        return []
+    return [] if want == got else [f'{path}: {want!r} against {got!r}']
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--check', action='store_true',
+                        help='fail if the committed file differs')
+    args = parser.parse_args(argv)
+    doc = build(compute())
+    if args.check:
+        found = differences(json.loads(OUTPUT.read_text()), doc)
+        for d in found:
+            print(d, file=sys.stderr)
+        print('evaluation.json is stale' if found
+              else 'evaluation.json is up to date')
+        return 1 if found else 0
+    OUTPUT.parent.mkdir(exist_ok=True)
+    OUTPUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + '\n')
+    print(f'wrote {OUTPUT}')
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

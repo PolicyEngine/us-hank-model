@@ -42,6 +42,10 @@ jobs:
       - name: Full production-grid validation (slow suite, every PR)
         timeout-minutes: 20
         run: pytest --runslow -q
+      # Solves the model again and compares with the committed file.
+      - name: Evaluation file is up to date
+        timeout-minutes: 10
+        run: python scripts/build_evaluation.py --check
 
   dispatch:
     name: Notify PolicyEngine Macro (MacroMod)
