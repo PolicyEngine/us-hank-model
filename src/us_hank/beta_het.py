@@ -113,9 +113,10 @@ BETA_HET_CALIBRATION = {
 #: Median-wealth targets (``liquid_target='median'``). Wealth ratios are to
 #: MEAN quarterly pre-tax labour income (``w * N`` in the model), the
 #: normalisation of Kaplan & Violante (2014, Econometrica 82(4), Table III and
-#: fn. 28), from the 2001 Survey of Consumer Finances, households aged 22-59,
-#: top 5% by net worth excluded: mean earnings plus benefits $52,745, median
-#: net liquid wealth $2,629, median net illiquid wealth $54,600.
+#: fn. 28), from the 2001 Survey of Consumer Finances, top 5% by net worth
+#: excluded: mean earnings plus benefits $52,745 (ages 22-59), median net
+#: liquid wealth $2,629, median net illiquid wealth $54,600. Table III prints
+#: the age limit on the earnings row only, not on the wealth rows.
 SCF_2001_KV = {'mean_earnings': 52745.0, 'median_liquid': 2629.0,
                'median_illiquid': 54600.0}
 MEDIAN_TARGETS = {

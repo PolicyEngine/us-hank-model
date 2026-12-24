@@ -10,6 +10,17 @@ After the `v0.2.0` tag; no change to model behaviour or results, and
 `pyproject.toml` still reads 0.2.0.
 
 Docs, tests, comments and CI
+- The 20-quarter cumulative multiplier is labelled as undiscounted wherever it
+  is quoted, with the discounted figure beside it (-0.0151 and -0.0089 at
+  persistence 0.8). New pins for the discounted figures.
+- nK=50 and epsI=4 are attributed to the authors' toolkit notebook. The paper
+  prints neither.
+- The one-asset discount factor and labour disutility are tested against
+  Table B.II.
+- Source notes corrected against the papers: the average 2008 payment
+  (about $900 to $1,000, depending on the sample), whose range 0.15-0.25 is, the age limit in Kaplan
+  and Violante's Table III, and what Carroll et al. count as liquid. No
+  target or band changed.
 - Pointers to README sections that moved to `docs/` corrected; the test
   named for each claim in `docs/VALIDATION.md` corrected.
 - Pins added for figures the docs quote that no test gated: the real-rate

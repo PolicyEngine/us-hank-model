@@ -31,7 +31,7 @@ symmetric types cannot reach the target: the patient type hits
 | MPC, $500 / $1,000 / $1,500 per household (refined grid) | 0.104 / 0.091 / 0.083 | 0.227 / 0.200 / 0.186 |
 | Hand-to-mouth share, poor / wealthy (production grid) | 0.537 (0.019 / 0.518) | 0.572 (0.203 / 0.369) |
 | G shock ρ 0.8: impact multiplier (first-order) | 0.175 | 0.376 |
-| G shock ρ 0.8: 20-quarter cumulative multiplier | −0.015 | 0.309 |
+| G shock ρ 0.8: 20-quarter cumulative multiplier, undiscounted (discounted) | −0.015 (−0.009) | 0.309 (0.310) |
 | G shock ρ 0.8: first quarter with Y < 0 | 3 | 23 |
 | G shock ρ 0.9: impact / first Y < 0 | 0.075 / q3 | 0.319 / none in 40q |
 | Monetary −25bp/q, ρ 0.61: impact Y / C / I (%) | 0.493 / 0.300 / 1.698 | 0.244 / 0.308 / 0.478 |
@@ -46,7 +46,7 @@ type's β is low (0.852 a quarter, 0.53 a year): it is a device to put the
 MPC in range, not a measured preference. It sits well below published
 discount-factor distributions: Carroll, Slacalek, Tokuoka & White (2017)
 estimate quarterly β between about 0.94 and 0.98 when matching liquid
-assets, and Kaplan & Violante (2014) use a single β of 0.941 a year. Sensitivity (CI run 42145287339;
+financial plus retirement assets, and Kaplan & Violante (2014) use a single β of 0.941 a year. Sensitivity (CI run 42145287339;
 measured once, not gated by a test): an impatient mass of 1/4 or 1/2 needs
 β gaps of 0.160 or 0.099 and gives impact multipliers 0.403 and 0.385;
 halving the type-switch rate moves the $1,000 MPC 0.200 → 0.207.
@@ -82,7 +82,7 @@ Violante & Weidner 2014, Table 3). The MPC band out of $500 is 0.15–0.25
 | Median illiquid / income (quarters) | 12.64 | 6.14 | 4.69 | 4.14 |
 | Poor / all hand-to-mouth (b, a < 0.05; refined grid) | 0.019 / 0.546 | 0.204 / 0.579 | 0.060 / 0.450 | 0.121 / 0.312 |
 | MPC $500 / $1,000 / $1,500 | 0.104 / 0.091 / 0.083 | 0.227 / 0.200 / 0.186 | 0.126 / 0.110 / 0.101 | 0.15–0.25 at $500 |
-| G ρ 0.8: impact / 20q cumulative multiplier | 0.175 / −0.015 | 0.376 / 0.309 | 0.274 / 0.213 | |
+| G ρ 0.8: impact / 20q cumulative multiplier, undiscounted (discounted) | 0.175 / −0.015 (−0.009) | 0.376 / 0.309 (0.310) | 0.274 / 0.213 (0.211) | |
 | G ρ 0.8 / 0.9: first quarter with Y < 0 | q3 / q3 | q23 / none | none / none (40q) | |
 | Monetary −25bp/q: impact Y / C / I (%) | 0.493 / 0.300 / 1.698 | 0.244 / 0.308 / 0.478 | 0.360 / 0.240 / 1.191 | |
 

@@ -11,6 +11,17 @@ def test_steady_state():
     assert abs(ss['asset_mkt']) < 1e-6
 
 
+def test_solved_parameters_match_published_table():
+    """The discount factor and the disutility of labour are solved, not
+    inputs. ABRS (2021) Table B.II prints 0.982 and 0.786. The tighter pins
+    are this implementation's own values."""
+    ss = one_asset.solve_steady_state()
+    assert round(float(ss['beta']), 3) == 0.982
+    assert round(float(ss['vphi']), 3) == 0.786
+    assert ss['beta'] == pytest.approx(0.98224, abs=1e-5)
+    assert ss['vphi'] == pytest.approx(0.78643, abs=1e-5)
+
+
 def test_monetary_easing_expansionary():
     irf = one_asset.shock('monetary', -0.0025, 0.61, T=300)
     assert irf['Y'][0] > 0

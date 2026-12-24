@@ -184,6 +184,11 @@ def test_variant_spending_multiplier_and_the_issue_5_sign(ss_v, G_v):
     g = 100 * r['shock']
     assert r['Y'][0] / g[0] == pytest.approx(0.376, abs=2e-3)
     assert r['Y'][:20].sum() / g[:20].sum() == pytest.approx(0.309, abs=2e-3)
+    pv = (1 + float(ss_v['r'])) ** -np.arange(20.0)
+    cum20_pv = (pv * r['Y'][:20]).sum() / (pv * g[:20]).sum()
+    assert cum20_pv == pytest.approx(0.3098, abs=1e-3)
+    # The undiscounted 0.3088 is inside that tolerance, so pin the sign too.
+    assert cum20_pv > r['Y'][:20].sum() / g[:20].sum()
     assert np.flatnonzero(r['Y'][:40] < 0)[0] == 23
     assert r['C'][0] < 0  # still crowds out consumption on impact
     r9 = model.shock('fiscal_spending', 0.01, 0.9, ss=ss_v, G_jac=G_v)
@@ -293,11 +298,15 @@ def test_median_calibration_spending_multiplier_stays_positive(ss_med, G_med):
     """The issue #5 sign: with every beta in 0.94-0.99, cumulative output
     stays positive for 40 quarters at rho 0.8 and 0.9 (default: negative
     from q3)."""
-    for rho, impact, cum20 in ((0.8, 0.274, 0.213), (0.9, 0.216, 0.208)):
+    pv = (1 + float(ss_med['r'])) ** -np.arange(20.0)
+    for rho, impact, cum20, cum20_pv in ((0.8, 0.274, 0.213, 0.2113),
+                                         (0.9, 0.216, 0.208, 0.2059)):
         r = model.shock('fiscal_spending', 0.01, rho, ss=ss_med, G_jac=G_med)
         g = 100 * r['shock']
         assert r['Y'][0] / g[0] == pytest.approx(impact, abs=2e-3)
         assert r['Y'][:20].sum() / g[:20].sum() == pytest.approx(cum20, abs=2e-3)
+        assert (pv * r['Y'][:20]).sum() / (pv * g[:20]).sum() == pytest.approx(
+            cum20_pv, abs=1e-3)
         assert (r['Y'][:40] > 0).all()
     m = model.shock('monetary', -0.0025, 0.61, ss=ss_med, G_jac=G_med)
     assert m['Y'][0] == pytest.approx(0.360, abs=2e-3)

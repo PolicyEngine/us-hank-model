@@ -56,8 +56,9 @@ def test_rebate_mpc_converges_in_liquid_grid_size(ss):
 def test_refined_rebate_mpcs_are_pinned_and_still_below_the_literature(ss):
     """Converged MPCs: $500/1,000/1,500 per household 0.104/0.091/0.083;
     the 25% default 0.059 (production grid 0.058). All sit below the
-    0.15-0.25 quarterly range of Parker et al. (2013) and the 2001/2008
-    rebate studies, so the grid explains part of the gap, not most of it."""
+    0.15-0.25 quarterly nondurables range of the 2001/2008 rebate studies, as
+    summarised by Borusyak et al. (2024); Parker et al. (2013) alone give
+    0.12-0.30. So the grid explains part of the gap, not most of it."""
     got = {d: distributional.refined_aggregate_mpc(ss, _frac(ss, d))
            for d in (500, 1000, 1500)}
     assert got[500] == pytest.approx(0.1040, abs=1e-3)

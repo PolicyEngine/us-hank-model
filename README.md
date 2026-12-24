@@ -6,8 +6,10 @@ Heterogeneous-Agent Models"* (Econometrica, 2021), packaged for PolicyEngine
 Macro. It scores stylised aggregate shocks (monetary, government spending,
 TFP) with distributional detail. It is built on the authors' MIT-licensed
 [sequence-jacobian](https://github.com/shade-econ/sequence-jacobian) toolkit
-(pinned at 1.0.0), solved at the paper's production grids (nB=50, nA=70,
-nK=50) rather than the toolkit's demo grids.
+(pinned at 1.0.0), solved at the paper's asset grids (nB=50, nA=70; Table
+B.III) rather than the toolkit's demo grids. The paper does not print the
+constraint-multiplier grid (nK=50) or the investment adjustment cost (epsI=4):
+both come from the toolkit's two-asset notebook.
 
 ## Status
 
@@ -64,12 +66,16 @@ impact unless stated.
 |---|---|---|
 | Monetary, −25bp/quarter intercept cut, ρ 0.61 | Y +0.493%, C +0.300%, I +1.698%, π +0.079pp/q, policy rate −0.132pp | regression pin, `tests/test_scenarios.py` |
 | Fig. 7a shock (−5pp annualised, ρ 0.6): consumption, linear / nonlinear | 0.864 / 0.808 in % of steady-state output; 1.485 / 1.388 in % of consumption (not established: Econometrica prints 0.86 / 0.81, the working paper 1.46 / 1.36, units not stated) | `tests/test_published_magnitude.py` |
-| G +1% of GDP, ρ 0.8: impact / 20-quarter multiplier | 0.175 / −0.015. **The linear impact figure is 30% below the nonlinear one, 0.251** | regression pin, `tests/test_scenarios.py` |
-| G +1% of GDP, ρ 0.9: impact / 20-quarter multiplier | 0.075 / −0.032 | regression pin, `tests/test_scenarios.py` |
+| G +1% of GDP, ρ 0.8: impact / 20-quarter cumulative multiplier (undiscounted; discounted in brackets) | 0.175 / −0.015 (−0.009). **The linear impact figure is 30% below the nonlinear one, 0.251** | regression pin, `tests/test_scenarios.py` |
+| G +1% of GDP, ρ 0.9: impact / 20-quarter cumulative multiplier (undiscounted; discounted in brackets) | 0.075 / −0.032 (−0.029) | regression pin, `tests/test_scenarios.py` |
 | Quarterly MPC, windfall 25% of income (~$6,200 per household) | 0.058 | `tests/test_distributional.py` |
 | Quarterly MPC, $500 / $1,000 / $1,500 per household | 0.104 / 0.091 / 0.083 | `tests/test_refined_mpc.py` |
 | Hand-to-mouth share by liquid wealth (poor / wealthy) | 0.537 (0.019 / 0.518) | `tests/test_distributional.py` |
 | Share with MPC > 0.25 out of $1,000 | 3.1% | `tests/test_refined_mpc.py` |
+
+The cumulative multiplier is total output over total spending in quarters 0 to
+19. The discounted figure weights both sums at the steady-state real rate,
+1.25% a quarter ([SHOCKS.md](docs/SHOCKS.md#discounted-or-not)).
 
 Every claim with its test and status: [VALIDATION.md](docs/VALIDATION.md#every-claim-its-number-and-what-backs-it).
 
