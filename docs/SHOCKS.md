@@ -153,7 +153,7 @@ Discounting both sums at the steady-state real rate, 1.25% a quarter, gives:
 | ρ 0.8 | −0.0151 | −0.0089 |
 | ρ 0.9 | −0.0323 | −0.0290 |
 
-Ramey (2019, JEP 33(2), pp. 95 and 101) defines the multiplier as a ratio of
+Ramey (2019, JEP 33(2), pp. 95 and 101) calculates the multiplier as a ratio of
 present values, and her Table 1 mixes present-value and undiscounted
 cumulative estimates. She says the choice hardly matters when output and
 spending move together. Here they do not: output changes sign in quarter 3,

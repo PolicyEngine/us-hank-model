@@ -17,8 +17,8 @@ Docs, tests, comments and CI
   prints neither.
 - The one-asset discount factor and labour disutility are tested against
   Table B.II.
-- Source notes corrected against the papers: the average 2008 payment (just
-  under $1,000, not $900), whose range 0.15-0.25 is, the age limit in Kaplan
+- Source notes corrected against the papers: the average 2008 payment
+  (about $900 to $1,000, depending on the sample), whose range 0.15-0.25 is, the age limit in Kaplan
   and Violante's Table III, and what Carroll et al. count as liquid. No
   target or band changed.
 - Pointers to README sections that moved to `docs/` corrected; the test

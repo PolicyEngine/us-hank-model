@@ -85,7 +85,7 @@ def test_output_stays_positive_when_the_tax_does_not_distort_wage_setting(ss,
     assert cum20 == pytest.approx(0.728, abs=5e-3)
     pv = (1 + float(ss['r'])) ** -np.arange(20.0)
     assert (pv * neutral[:20]).sum() / 100 / (pv * DG[:20]).sum() == (
-        pytest.approx(0.725, abs=5e-3))
+        pytest.approx(0.7253, abs=1e-3))
 
 
 @pytest.mark.parametrize('phi, sign_q0, positive_through_q8',

@@ -40,8 +40,11 @@ DEFAULT_HTM_THRESHOLD = 0.05
 # labour income. 0.25 is 0.106 in model units (10.6% of quarterly GDP per
 # model household). Mapped to US GDP (about $31T a year, 2026) that is about
 # $2,400 per head (342M people) or about $6,200 per household (133M
-# households) -- LARGER than the 2001 ($300-600) and 2008 (just under
-# $1,000 on average) rebates the empirical MPC literature measures. With a concave
+# households) -- LARGER than the 2001 ($300-600) and 2008 (about $900
+# to $1,000 on average, depending on the sample: just under $1,000 for
+# recipients in the Consumer Expenditure Survey, Parker et al., September 2010
+# draft, p. 13; about $897 in the Nielsen sample, implied by Borusyak et al.
+# 2024, arXiv:2108.12419, p. 31) rebates the empirical MPC literature measures. With a concave
 # policy that biases the MPC down, but only slightly: at $1,000-1,500 per
 # head it is 0.069-0.064 (vs 0.058), and per household such a rebate is
 # below the first liquid grid step, where the arc MPC is the grid-step slope
