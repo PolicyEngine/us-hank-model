@@ -64,12 +64,27 @@ jobs:
       - name: Solve on finer grids and compare
         run: python scripts/grid_refinement.py --check
 
+  deficit-multipliers:
+    # Re-solves the debt-financing variant and compares with the committed file.
+    name: Debt-financing results are current
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e .
+      - name: Solve and compare
+        run: python scripts/deficit_multipliers.py --check
+
   dispatch:
     name: Notify PolicyEngine Macro (MacroMod)
     # Same pattern as PolicyEngine/obr-macroeconomic-model's
     # notify-macromod.yml (which dispatches to PolicyEngine/macro).
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [tests, grid-refinement]
+    needs: [tests, grid-refinement, deficit-multipliers]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

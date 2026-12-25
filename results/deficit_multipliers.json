@@ -1,0 +1,390 @@
+{
+ "persistence": 0.8,
+ "debt_persistence": 0.975,
+ "rows": [
+  {
+   "households": "default",
+   "slope": 0.1,
+   "kind": "spending",
+   "financing": "tax",
+   "multiplier": {
+    "impact": 0.17525913000829924,
+    "year_1": 0.08023156726052826,
+    "five_years": -0.015082336217129155
+   },
+   "impact_parts": {
+    "C": -0.31201976985394975,
+    "I": -0.5104954822680406
+   },
+   "inflation_impact_pp": 0.2087102682696552
+  },
+  {
+   "households": "default",
+   "slope": 0.1,
+   "kind": "spending",
+   "financing": "debt",
+   "multiplier": {
+    "impact": 0.43606575000866354,
+    "year_1": 0.3582267508714051,
+    "five_years": 0.046081634231834034
+   },
+   "impact_parts": {
+    "C": -0.16366859266515058,
+    "I": -0.3665442996109262
+   },
+   "inflation_impact_pp": 0.14074357622804318
+  },
+  {
+   "households": "default",
+   "slope": 0.1,
+   "kind": "transfer",
+   "financing": "debt",
+   "multiplier": {
+    "impact": -1.2097524585576547,
+    "year_1": -1.4962043983736975,
+    "five_years": -2.4345680682794533
+   },
+   "impact_parts": {
+    "C": -0.3272869306813828,
+    "I": -0.811642927266332
+   },
+   "inflation_impact_pp": 0.16605120583371127
+  },
+  {
+   "households": "default",
+   "slope": 0.03,
+   "kind": "spending",
+   "financing": "tax",
+   "multiplier": {
+    "impact": 0.5675679292324605,
+    "year_1": 0.50939815495366,
+    "five_years": 0.38630861848415415
+   },
+   "impact_parts": {
+    "C": -0.1925048040835839,
+    "I": -0.23391793721446036
+   },
+   "inflation_impact_pp": 0.1252668588668952
+  },
+  {
+   "households": "default",
+   "slope": 0.03,
+   "kind": "spending",
+   "financing": "debt",
+   "multiplier": {
+    "impact": 0.660856027231857,
+    "year_1": 0.5975511179269734,
+    "five_years": 0.28297227399099145
+   },
+   "impact_parts": {
+    "C": -0.09657831764892541,
+    "I": -0.20575102518416535
+   },
+   "inflation_impact_pp": 0.09106131117396744
+  },
+  {
+   "households": "default",
+   "slope": 0.03,
+   "kind": "transfer",
+   "financing": "debt",
+   "multiplier": {
+    "impact": -0.8538797891332425,
+    "year_1": -1.057885549041494,
+    "five_years": -1.9619530318253844
+   },
+   "impact_parts": {
+    "C": -0.22092036728708586,
+    "I": -0.5601449727464318
+   },
+   "inflation_impact_pp": 0.11386074698725855
+  },
+  {
+   "households": "default",
+   "slope": 0.01,
+   "kind": "spending",
+   "financing": "tax",
+   "multiplier": {
+    "impact": 0.900968310264179,
+    "year_1": 0.8733778044791586,
+    "five_years": 0.7761715383449221
+   },
+   "impact_parts": {
+    "C": -0.08935262289633097,
+    "I": -0.0034421130237093905
+   },
+   "inflation_impact_pp": 0.0519291853677543
+  },
+  {
+   "households": "default",
+   "slope": 0.01,
+   "kind": "spending",
+   "financing": "debt",
+   "multiplier": {
+    "impact": 0.8723655978845196,
+    "year_1": 0.8289946876644632,
+    "five_years": 0.578088195223893
+   },
+   "impact_parts": {
+    "C": -0.03572191283542322,
+    "I": -0.05399998653528923
+   },
+   "inflation_impact_pp": 0.04695856495578728
+  },
+  {
+   "households": "default",
+   "slope": 0.01,
+   "kind": "transfer",
+   "financing": "debt",
+   "multiplier": {
+    "impact": -0.5159737555511641,
+    "year_1": -0.6514701856473146,
+    "five_years": -1.3908837950938067
+   },
+   "impact_parts": {
+    "C": -0.12115792056638595,
+    "I": -0.32174521939204076
+   },
+   "inflation_impact_pp": 0.06026999012841586
+  },
+  {
+   "households": "default",
+   "slope": 0.003,
+   "kind": "spending",
+   "financing": "tax",
+   "multiplier": {
+    "impact": 1.0829091159043325,
+    "year_1": 1.0771313201446069,
+    "five_years": 1.0458899110236912
+   },
+   "impact_parts": {
+    "C": -0.026496267487631432,
+    "I": 0.11472517609972042
+   },
+   "inflation_impact_pp": 0.014639009853661716
+  },
+  {
+   "households": "default",
+   "slope": 0.003,
+   "kind": "spending",
+   "financing": "debt",
+   "multiplier": {
+    "impact": 1.0615217130838062,
+    "year_1": 1.0534280393974096,
+    "five_years": 0.9795340760420539
+   },
+   "impact_parts": {
+    "C": 0.020430966200565916,
+    "I": 0.08020922089089383
+   },
+   "inflation_impact_pp": 0.01985024207151374
+  },
+  {
+   "households": "default",
+   "slope": 0.003,
+   "kind": "transfer",
+   "financing": "debt",
+   "multiplier": {
+    "impact": -0.2154557314688859,
+    "year_1": -0.27438514873278613,
+    "five_years": -0.6497809843078263
+   },
+   "impact_parts": {
+    "C": -0.030499660777351036,
+    "I": -0.11089685758143457
+   },
+   "inflation_impact_pp": 0.027073775986201202
+  },
+  {
+   "households": "beta_het",
+   "slope": 0.1,
+   "kind": "spending",
+   "financing": "tax",
+   "multiplier": {
+    "impact": 0.37614901831536235,
+    "year_1": 0.32468158222783183,
+    "five_years": 0.3088328091370408
+   },
+   "impact_parts": {
+    "C": -0.26483815540440364,
+    "I": -0.35016696622245985
+   },
+   "inflation_impact_pp": 0.18994991342875586
+  },
+  {
+   "households": "beta_het",
+   "slope": 0.1,
+   "kind": "spending",
+   "financing": "debt",
+   "multiplier": {
+    "impact": 0.297853878198449,
+    "year_1": 0.2139449917356043,
+    "five_years": 0.07734427836687656
+   },
+   "impact_parts": {
+    "C": -0.11588295266925475,
+    "I": -0.541622385261673
+   },
+   "inflation_impact_pp": 0.23361200254686487
+  },
+  {
+   "households": "beta_het",
+   "slope": 0.1,
+   "kind": "transfer",
+   "financing": "debt",
+   "multiplier": {
+    "impact": -2.302028694316,
+    "year_1": -2.708130951532719,
+    "five_years": -3.324373721517879
+   },
+   "impact_parts": {
+    "C": -0.5215777773437895,
+    "I": -1.6830364224365926
+   },
+   "inflation_impact_pp": 0.5612512160784003
+  },
+  {
+   "households": "beta_het",
+   "slope": 0.03,
+   "kind": "spending",
+   "financing": "tax",
+   "multiplier": {
+    "impact": 0.5793136456914912,
+    "year_1": 0.5105726119239351,
+    "five_years": 0.3848307348630528
+   },
+   "impact_parts": {
+    "C": -0.19192387113168258,
+    "I": -0.21916097758655428
+   },
+   "inflation_impact_pp": 0.12350355232925336
+  },
+  {
+   "households": "beta_het",
+   "slope": 0.03,
+   "kind": "spending",
+   "financing": "debt",
+   "multiplier": {
+    "impact": 0.5133604220461482,
+    "year_1": 0.4239720756960631,
+    "five_years": 0.17394773222443244
+   },
+   "impact_parts": {
+    "C": -0.039373390612549894,
+    "I": -0.4000307189394049
+   },
+   "inflation_impact_pp": 0.17120035868784397
+  },
+  {
+   "households": "beta_het",
+   "slope": 0.03,
+   "kind": "transfer",
+   "financing": "debt",
+   "multiplier": {
+    "impact": -1.6300487130553498,
+    "year_1": -1.9936138140139261,
+    "five_years": -2.9277877770708765
+   },
+   "impact_parts": {
+    "C": -0.3186109870405682,
+    "I": -1.2192576605202936
+   },
+   "inflation_impact_pp": 0.3685189465568207
+  },
+  {
+   "households": "beta_het",
+   "slope": 0.01,
+   "kind": "spending",
+   "financing": "tax",
+   "multiplier": {
+    "impact": 0.8111729595153147,
+    "year_1": 0.7600733932383904,
+    "five_years": 0.5922712364650087
+   },
+   "impact_parts": {
+    "C": -0.1192543965325945,
+    "I": -0.05996699822055693
+   },
+   "inflation_impact_pp": 0.065049533324642
+  },
+  {
+   "households": "beta_het",
+   "slope": 0.01,
+   "kind": "spending",
+   "financing": "debt",
+   "multiplier": {
+    "impact": 0.8118424752560274,
+    "year_1": 0.7584367939990994,
+    "five_years": 0.48848215231403025
+   },
+   "impact_parts": {
+    "C": 0.04882574281039555,
+    "I": -0.18728875378481932
+   },
+   "inflation_impact_pp": 0.10529858283435357
+  },
+  {
+   "households": "beta_het",
+   "slope": 0.01,
+   "kind": "transfer",
+   "financing": "debt",
+   "multiplier": {
+    "impact": -0.8825719225960692,
+    "year_1": -1.1275154419337454,
+    "five_years": -2.0836837675326376
+   },
+   "impact_parts": {
+    "C": -0.11187962470146971,
+    "I": -0.6810157410831755
+   },
+   "inflation_impact_pp": 0.20251244800929724
+  },
+  {
+   "households": "beta_het",
+   "slope": 0.003,
+   "kind": "spending",
+   "financing": "tax",
+   "multiplier": {
+    "impact": 1.0514059881634594,
+    "year_1": 1.0294405642467757,
+    "five_years": 0.8204378127764033
+   },
+   "impact_parts": {
+    "C": -0.024712465479909806,
+    "I": 0.08352987182171188
+   },
+   "inflation_impact_pp": 0.014693227026865735
+  },
+  {
+   "households": "beta_het",
+   "slope": 0.003,
+   "kind": "spending",
+   "financing": "debt",
+   "multiplier": {
+    "impact": 1.230117525631382,
+    "year_1": 1.2419130321929157,
+    "five_years": 0.9458634442680508
+   },
+   "impact_parts": {
+    "C": 0.20855758697934162,
+    "I": 0.07089010911181051
+   },
+   "inflation_impact_pp": 0.029790084887755048
+  },
+  {
+   "households": "beta_het",
+   "slope": 0.003,
+   "kind": "transfer",
+   "financing": "debt",
+   "multiplier": {
+    "impact": -0.017068692520029894,
+    "year_1": -0.13433428553625107,
+    "five_years": -1.3058876134620012
+   },
+   "impact_parts": {
+    "C": 0.2369476529970614,
+    "I": -0.17470335397366296
+   },
+   "inflation_impact_pp": 0.03236399413644303
+  }
+ ]
+}
