@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = {
     'beta_calibrated': 'held_out',
     'chi1_calibrated': 'held_out',
+    'vphi_calibrated': 'held_out',
     'impact_consumption_paper': 'held_out',
     'spending_multiplier_impact': 'held_out',
     'mpc_500_quarterly': 'held_out',
@@ -29,6 +30,7 @@ REGISTRY = {
 BENCHMARKS = {
     'beta_calibrated': {'kind': 'point', 'value': 0.976, 'printed': '0.976'},
     'chi1_calibrated': {'kind': 'point', 'value': 6.416, 'printed': '6.416'},
+    'vphi_calibrated': {'kind': 'point', 'value': 2.073, 'printed': '2.073'},
     'impact_consumption_paper': {'kind': 'point', 'value': 0.86},
     'spending_multiplier_impact': {'kind': 'range', 'low': 0.6, 'high': 1.0},
     'mpc_500_quarterly': {'kind': 'range', 'low': 0.15, 'high': 0.25},
