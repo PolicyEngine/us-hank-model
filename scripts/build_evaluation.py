@@ -183,7 +183,7 @@ def build(v: dict) -> dict:
             'disutility of labour scale, model units',
             _benchmark('point', ABRS,
                        'Table B.III, appendix p. 10', ABRS_APPENDIX_URL,
-                       'Distility of labor 2.073', value=2.073, printed='2.073'),
+                       'Disutility of labor 2.073', value=2.073, printed='2.073'),
             'tests/test_steady_state.py::test_vphi_matches_published_table_'
             'in_the_working_paper_convention',
             f'''The model does not print the paper's number. The same appendix's
