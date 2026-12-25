@@ -37,6 +37,11 @@ Fixed
   below 1e-9, to first order. No response changes.
 
 Added
+- `us_hank.nonlinear.shock_nonlinear`: an opt-in full solution with the
+  arguments and keys of `model.shock`. It reaches spending shocks the toolkit's
+  solver was not shown to reach. `scripts/spending_limit.py` and
+  `results/spending_limit.json` show that the solutions that start from no shock
+  stop at 1.99% of GDP (persistence 0.8). `model.shock` is unchanged.
 - `scripts/grid_refinement.py`, `results/grid_refinement.json` and a CI job:
   impact responses with the household grids doubled. The 1% target is missed:
   the spending multiplier moves by 5.9% and the monetary responses by up to

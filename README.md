@@ -93,6 +93,8 @@ Every claim with its test and status: [VALIDATION.md](docs/VALIDATION.md#every-c
   where the model's own nonlinear solution gives 0.251: the linear answer is
   30% too low. For a cut of the same size it is too high (0.175 against
   0.125). A 25bp-per-quarter monetary easing is close to linear (4% gap).
+  `us_hank.nonlinear.shock_nonlinear` gives the full solution for any of the
+  three shocks ([SHOCKS.md](docs/SHOCKS.md#the-spending-numbers-are-first-order)).
 - **Impact responses are not fully grid-converged.** Doubling the household
   grids moves the monetary responses by 1.4 to 2.0% and the spending
   multiplier by 5.9% (0.175 to 0.165), against a target of 1%. The paper's

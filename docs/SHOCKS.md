@@ -171,14 +171,43 @@ impact, not 0.51pp. A 1%-of-GDP cut lowers output by 0.125% on impact (a
 multiplier of 0.125). The second-order term is
 about +0.06% of GDP and keeps its sign when the shock flips, so at this size
 the linear IRF understates the output gain from a rise by about 30% and
-overstates the loss from a cut. At 2% of GDP the nonlinear solve does not
-converge at default settings (measured once, not gated by a test), so only
-the linear IRF exists there. A
+overstates the loss from a cut. A
 25bp-per-quarter monetary shock (ρ 0.61) is close to linear: impact output +0.511
 for the cut and −0.477 for the rise, against 0.493 linear. These are pinned
 in `tests/test_scenarios.py`
 (`test_spending_multiplier_is_strongly_nonlinear_at_1pct_of_gdp`,
 `test_monetary_nonlinearity_at_100bp_annualised_is_small`).
+
+### Getting the full solution
+
+`us_hank.nonlinear.shock_nonlinear` takes the arguments of `model.shock` and
+returns the same keys, without the first-order approximation. It is opt-in and
+takes 15 to 40 seconds.
+
+```python
+from us_hank.nonlinear import shock_nonlinear
+shock_nonlinear('fiscal_spending', 0.015, 0.8)
+```
+
+| Spending shock, % of GDP (ρ 0.8) | Impact multiplier | 20-quarter multiplier |
+|--:|--:|--:|
+| −3 | 0.075 | −0.063 |
+| −1 | 0.125 | −0.036 |
+| any size, linear | 0.175 | −0.015 |
+| +1 | 0.251 | +0.016 |
+| +1.5 | 0.329 | +0.042 |
+| +1.75 | 0.408 | +0.066 |
+
+**The model has a largest spending shock, 1.99% of GDP.** Towards it the
+multiplier rises ever faster, so a multiplier above about 1% of GDP says more
+about this limit than about spending. `scripts/spending_limit.py` finds it by
+fixing impact output and solving for the shock: the size climbs to 1.99% of
+GDP and then falls back. So the solver fails at 2% because the solutions that
+start from no shock stop there. Just below the limit there are two solutions.
+`shock_nonlinear` is meant for shocks well below it and was tested up to 1.75%.
+The figures hold for ρ 0.8 and the default calibration. The script follows the
+solutions to an impact output of 1.7%; whether others exist further on, or
+unconnected to these, was not tested.
 
 ## Output units and `r`
 
