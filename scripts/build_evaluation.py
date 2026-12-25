@@ -94,6 +94,9 @@ def compute() -> dict:
     return {
         'beta': float(ss['beta']),
         'chi1': float(ss['chi1']),
+        'vphi': float(ss['vphi']),
+        'vphi_working_paper': float(ss['vphi'] * ss['muw'] ** 2),
+        'muw_squared': float(ss['muw'] ** 2),
         'c0_pct_of_output': 100 * dC / float(ss['Y']),
         'c0_pct_of_consumption': 100 * dC / float(ss['C']),
         'multiplier_impact': y_g / size,
@@ -175,6 +178,23 @@ def build(v: dict) -> dict:
             paper's grid only: with the grids doubled the same targets need
             {grid['cases']['all_doubled']['chi1']:.3f}. A replication check,
             not evidence about US portfolios.'''),
+        _check(
+            'vphi_calibrated', 'held_out', v['vphi'],
+            'disutility of labour scale, model units',
+            _benchmark('point', ABRS,
+                       'Table B.III, appendix p. 10', ABRS_APPENDIX_URL,
+                       'Disutility of labor 2.073', value=2.073, printed='2.073'),
+            'tests/test_steady_state.py::test_vphi_matches_published_table_'
+            'in_the_working_paper_convention',
+            f'''The model does not print the paper's number. The same appendix's
+            wage equation (B.3) defines the parameter one way and its table
+            appears to use the definition in the 2019 working paper (NBER
+            w26123, eq. 69), which is larger by the wage markup squared,
+            {v['muw_squared']:.2f}. This model follows the equation. In the
+            other definition it gives {v['vphi_working_paper']:.4f}, which
+            rounds to the printed 2.073. That conversion was found after the
+            mismatch was seen, so the row gets no verdict. Added on 25 December
+            2026 with its value known.'''),
         _check(
             'impact_consumption_paper', 'held_out', v['c0_pct_of_output'],
             'change in consumption on impact, % of steady-state output, '
