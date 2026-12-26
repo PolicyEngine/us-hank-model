@@ -114,6 +114,9 @@ Every claim with its test and status: [VALIDATION.md](docs/VALIDATION.md#every-c
 - **`us_hank.beta_het`** (opt-in, not the default): discount-factor
   heterogeneity calibrated to a 0.20 rebate MPC, plus a median-wealth
   calibration. [BETA_HET.md](docs/BETA_HET.md).
+- **`us_hank.deficit`** (opt-in): spending and transfers paid for with debt.
+  It shows what drives the low spending multiplier. Its transfer multipliers
+  are negative, so do not score transfers with it. [DEFICIT.md](docs/DEFICIT.md).
 - **`us_hank.fiscal_2025`**: clean-room debt and tax paths from Auclert,
   Rognlie & Straub (2025). Its heterogeneous-agent `shock()` is deliberately
   blocked until a licensed numerical replication exists.
