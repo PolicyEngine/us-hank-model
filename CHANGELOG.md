@@ -37,6 +37,9 @@ Fixed
   below 1e-9, to first order. No response changes.
 
 Added
+- `us_hank.deficit`: an opt-in variant with debt-financed spending and
+  transfers, `docs/DEFICIT.md` and `results/deficit_multipliers.json`. No
+  existing result changes.
 - `scripts/grid_refinement.py`, `results/grid_refinement.json` and a CI job:
   impact responses with the household grids doubled. The 1% target is missed:
   the spending multiplier moves by 5.9% and the monetary responses by up to
