@@ -61,13 +61,30 @@ def test_the_goods_market_clears_although_it_is_not_targeted(rise):
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize('size,multiplier', [
-    (-0.03, 0.0750), (-0.01, 0.1251), (0.01, 0.2508), (0.015, 0.3287)])
-def test_the_multiplier_depends_on_size_and_sign(ss, size, multiplier):
+@pytest.mark.parametrize('size,multiplier,five_years', [
+    (-0.03, 0.0750, -0.0629), (-0.01, 0.1251, -0.0358),
+    (0.01, 0.2508, 0.0160), (0.015, 0.3287, 0.0415),
+    (0.0175, 0.4077, 0.0659)])
+def test_the_multiplier_depends_on_size_and_sign(ss, size, multiplier,
+                                                 five_years):
     """The linear model gives 0.175 at every size. 1.5% of GDP is beyond what
     the toolkit's own solver was shown to reach."""
     out = nonlinear.shock_nonlinear('fiscal_spending', size, 0.8, ss=ss)
     assert out['Y'][0] / (100 * size) == pytest.approx(multiplier, abs=2e-3)
+    total = out['Y'][:20].sum() / (100 * out['shock'][:20].sum())
+    assert total == pytest.approx(five_years, abs=2e-3)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize('size,share,tax', [(0.01, 0.70, 0.301),
+                                            (0.0175, 0.90, -0.112)])
+def test_surprise_inflation_pays_for_most_of_the_first_quarter(ss, size, share,
+                                                               tax):
+    """The fall in real interest on public debt, as a share of the spending."""
+    out = nonlinear.shock_nonlinear('fiscal_spending', size, 0.8, ss=ss)
+    saved = -out['r'][0] / 100 * float(ss['Bg'])
+    assert saved / size == pytest.approx(share, abs=0.01)
+    assert out['tax'][0] == pytest.approx(tax, abs=5e-3)
 
 
 @pytest.mark.slow

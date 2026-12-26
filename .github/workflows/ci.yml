@@ -84,7 +84,7 @@ jobs:
     # Same pattern as PolicyEngine/obr-macroeconomic-model's
     # notify-macromod.yml (which dispatches to PolicyEngine/macro).
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [tests, grid-refinement]
+    needs: [tests, grid-refinement, spending-limit]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -198,9 +198,18 @@ shock_nonlinear('fiscal_spending', 0.015, 0.8)
 | +1.5 | 0.329 | +0.042 |
 | +1.75 | 0.408 | +0.066 |
 
-**The model has a largest spending shock, 1.99% of GDP.** Towards it the
-multiplier rises ever faster, so a multiplier above about 1% of GDP says more
-about this limit than about spending. `scripts/spending_limit.py` finds it by
+**The model has a largest spending shock, about 2% of GDP** (1.99% of GDP on
+the production grid; finer grids move the impact responses by up to 6%).
+Towards it the multiplier rises ever faster, so do not read the multipliers of
+shocks above about 1% of GDP as evidence about spending.
+
+The reason is how the spending is paid for. It raises inflation by surprise,
+which lowers the real interest the government pays on its debt that quarter.
+At 1% of GDP this covers 70% of the first quarter's spending, and at 1.75%
+it covers 90%. Output and wages also rise, so at 1.75% the labour tax rate
+falls by 0.11 points on impact instead of rising. In the linear model the tax
+rises in proportion to the shock.
+ `scripts/spending_limit.py` finds it by
 fixing impact output and solving for the shock: the size climbs to 1.99% of
 GDP and then falls back. So the solver fails at 2% because the solutions that
 start from no shock stop there. Just below the limit there are two solutions.
