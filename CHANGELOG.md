@@ -37,6 +37,11 @@ Fixed
   below 1e-9, to first order. No response changes.
 
 Added
+- `us_hank.nonlinear.shock_nonlinear`: an opt-in full solution with the
+  arguments and keys of `model.shock`. It reaches spending shocks the toolkit's
+  solver was not shown to reach. `scripts/spending_limit.py` and
+  `results/spending_limit.json` show that the solutions that start from no shock
+  stop at 1.99% of GDP (persistence 0.8). `model.shock` is unchanged.
 - `us_hank.deficit`: an opt-in variant with debt-financed spending and
   transfers, `docs/DEFICIT.md` and `results/deficit_multipliers.json`. No
   existing result changes.
