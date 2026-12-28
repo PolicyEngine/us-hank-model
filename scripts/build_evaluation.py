@@ -50,6 +50,12 @@ ABRS_APPENDIX_URL = (
     'https://econometricsociety.org/publications/econometrica/2021/09/01/'
     'using-sequence-space-jacobian-solve-and-estimate-heterogeneous/supp/'
     'ecta200326-sup-0001-onlineappendix.pdf')
+ABRS_CODE = ('Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica, '
+             'replication files')
+ABRS_CODE_URL = (
+    'https://www.econometricsociety.org/publications/econometrica/2021/09/01/'
+    'using-sequence-space-jacobian-solve-and-estimate-heterogeneous/supp/'
+    '17434_Data_and_Programs.zip')
 
 
 def _nonlinear(ss, instrument, path):
@@ -115,10 +121,11 @@ def compute() -> dict:
 
 
 def _benchmark(kind, source=None, locator=None, url=None, quote=None,
-               value=None, low=None, high=None, printed=None):
+               value=None, low=None, high=None, printed=None,
+               opened=None):
     out = {'kind': kind, 'value': value, 'low': low, 'high': high,
            'source': source, 'locator': locator, 'url': url, 'quote': quote,
-           'opened': OPENED if source else None, 'approx': False}
+           'opened': (opened or OPENED) if source else None, 'approx': False}
     if printed is not None:
         out['printed'] = printed
     return out
@@ -181,20 +188,20 @@ def build(v: dict) -> dict:
         _check(
             'vphi_calibrated', 'held_out', v['vphi'],
             'disutility of labour scale, model units',
-            _benchmark('point', ABRS,
-                       'Table B.III, appendix p. 10', ABRS_APPENDIX_URL,
-                       'Disutility of labor 2.073', value=2.073, printed='2.073'),
-            'tests/test_steady_state.py::test_vphi_matches_published_table_'
-            'in_the_working_paper_convention',
-            f'''The model does not print the paper's number. The same appendix's
-            wage equation (B.3) defines the parameter one way and its table
-            appears to use the definition in the 2019 working paper (NBER
-            w26123, eq. 69), which is larger by the wage markup squared,
-            {v['muw_squared']:.2f}. This model follows the equation. In the
-            other definition it gives {v['vphi_working_paper']:.4f}, which
-            rounds to the printed 2.073. That conversion was found after the
-            mismatch was seen, so the row gets no verdict. Added on 25 December
-            2026 with its value known.'''),
+            _benchmark('point', ABRS_CODE,
+                       'figures_tables.ipynb, printed output for Table B.3',
+                       ABRS_CODE_URL, 'vphi = 1.713 ( N= 1 )', value=1.713,
+                       printed='1.713', opened='2026-12-28'),
+            'tests/test_steady_state.py::test_vphi_matches_the_authors_own_'
+            'printed_output',
+            f'''The benchmark is what the authors' own code prints. The paper's
+            Table B.III says 2.073 instead. That is this value times the wage
+            markup squared, {v['muw_squared']:.2f}: {v['vphi_working_paper']:.4f},
+            the definition in the 2019 working paper (NBER w26123, eq. 69). The
+            paper's wage equation (B.3) and the authors' code both use the
+            definition used here. Until 28 December 2026 the benchmark was
+            2.073 and the row had no verdict. It was changed with this model's
+            value known, after the authors' file was opened.'''),
         _check(
             'impact_consumption_paper', 'held_out', v['c0_pct_of_output'],
             'change in consumption on impact, % of steady-state output, '
@@ -203,20 +210,19 @@ def build(v: dict) -> dict:
                        'https://par.nsf.gov/servlets/purl/10310133',
                        '0.81% on impact, rather than 0.86%', value=0.86),
             'tests/test_published_magnitude.py::test_econometrica_'
-            'impact_consumption_under_both_unit_readings',
-            f'''Shock: -5pp to the Taylor rule, quarterly persistence 0.6, read
-            as annualised (-1.25pp a quarter). THE UNITS ARE NOT SETTLED by the
-            sources opened. The figure axis says "% deviation from ss".
-            Output reading (100 times the level change, steady-state output
-            equal to 1): the model gives {v['c0_pct_of_output']:.3f} against
-            0.86. Consumption reading (% of steady-state consumption, the
-            literal one): the model gives {v['c0_pct_of_consumption']:.3f},
-            about {100 * (v['c0_pct_of_consumption'] / 0.86 - 1):.0f}% above
-            0.86 but within 2% of the 1.46 in the NBER working paper (w26123,
-            quoted here since November 2026, not reopened). Neither version
-            states its unit. The output reading was picked because it matches,
-            so it is not independent evidence. See docs/VALIDATION.md.
-            Consumption on impact only.'''),
+            'impact_consumption_in_percent_of_output',
+            f'''Shock: -5pp annualised to the Taylor rule (-1.25pp a quarter),
+            quarterly persistence 0.6. The figure's axis says only "% deviation
+            from ss". The authors' own replication code (the publisher's data
+            and programs file, opened 28 December 2026) settles the units: it
+            shocks the quarterly rate by -0.0125 and plots 100 times the change
+            in the level of consumption, with steady-state output equal to 1.
+            So the figure is a % of output, and the model gives
+            {v['c0_pct_of_output']:.3f} against 0.86. As a % of consumption the
+            same response is {v['c0_pct_of_consumption']:.3f}. We had already
+            seen that the output reading matches before opening the code.
+            One variable, one shock, on impact only: it shows the paper is
+            reproduced, not that the size is right for the US.'''),
         _check(
             'spending_multiplier_impact', 'held_out', v['multiplier_impact'],
             'change in output per unit of spending on impact, linear solution',

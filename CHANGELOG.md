@@ -10,6 +10,11 @@ After the `v0.2.0` tag; no change to model behaviour or results, and
 `pyproject.toml` still reads 0.2.0.
 
 Docs, tests, comments and CI
+- The units of the paper's one stated response are settled from the authors'
+  replication code: % of steady-state output, for a -1.25pp quarterly shock.
+  The model gives 0.864 and 0.808 against 0.86 and 0.81. No model code changed.
+- Labour disutility is checked against what the authors' code prints, 1.713
+  (here 1.7135). The paper's table prints 2.073, an older definition.
 - The 20-quarter cumulative multiplier is labelled as undiscounted wherever it
   is quoted, with the discounted figure beside it (-0.0151 and -0.0089 at
   persistence 0.8). New pins for the discounted figures.

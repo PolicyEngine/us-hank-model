@@ -30,7 +30,7 @@ REGISTRY = {
 BENCHMARKS = {
     'beta_calibrated': {'kind': 'point', 'value': 0.976, 'printed': '0.976'},
     'chi1_calibrated': {'kind': 'point', 'value': 6.416, 'printed': '6.416'},
-    'vphi_calibrated': {'kind': 'point', 'value': 2.073, 'printed': '2.073'},
+    'vphi_calibrated': {'kind': 'point', 'value': 1.713, 'printed': '1.713'},
     'impact_consumption_paper': {'kind': 'point', 'value': 0.86},
     'spending_multiplier_impact': {'kind': 'range', 'low': 0.6, 'high': 1.0},
     'mpc_500_quarterly': {'kind': 'range', 'low': 0.15, 'high': 0.25},

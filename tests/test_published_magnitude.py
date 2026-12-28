@@ -6,9 +6,8 @@ to a -5pp shock to the Taylor rule with quarterly persistence 0.6 is 1.46%
 on the linear solution and 1.36% on the nonlinear one, and 5 x the nonlinear
 response to a -1pp shock is "almost identical" to the linear one.
 
-The paper does not state the shock's units. Annualised percentage points
-(rstar -0.0125 per quarter) is inferred: the quarterly reading (-0.05) gives
-5.94%, four times the published number. The 3% relative band covers the
+The shock is in annualised percentage points (rstar -0.0125 per quarter): the
+authors' replication code sets it so (opened 28 Dec 2026). The 3% relative band covers the
 paper's two-decimal rounding (about 0.35%) and the measured gap, and still
 rejects the quarterly reading by a wide margin.
 
@@ -23,9 +22,9 @@ different numbers for the same exercise: 0.86% linear and 0.81% nonlinear.
 As 100 x the level change, with steady-state output equal to 1, this model
 gives 0.864 and 0.808. As a % of steady-state consumption (0.582 of output)
 it gives 1.485 and 1.388, near the working-paper numbers. The figure's axis
-says "% deviation from ss", which reads as a % of consumption. The unit is NOT
-settled: see docs/VALIDATION.md. The working paper could not be opened that
-day, so 1.46% and 1.36% are carried over, not rechecked.
+says "% deviation from ss", but the authors' code plots 100 x the level change,
+so the published unit is % of steady-state output: see docs/VALIDATION.md. The
+working paper could not be opened, so 1.46% and 1.36% are not rechecked.
 
 Only consumption on impact to this one shock is compared. Output,
 investment, inflation and fiscal responses have no published magnitude.
@@ -79,12 +78,11 @@ def test_nonlinear_impact_consumption_matches_the_paper(responses):
     assert responses['nonlinear'] == pytest.approx(PAPER_NONLINEAR, rel=0.03)
 
 
-def test_econometrica_impact_consumption_under_both_unit_readings(
+def test_econometrica_impact_consumption_in_percent_of_output(
         ss, responses):
-    """The sources opened do not settle the unit, so both readings are kept.
-    In % of steady-state output both published numbers match to the last
-    printed digit. In % of steady-state consumption, the literal reading of
-    the axis, 1.485 misses 0.86 by 73%."""
+    """The authors' code plots 100 x the change in the level of consumption,
+    with steady-state output equal to 1. Both published numbers match to the
+    last printed digit. In % of consumption 1.485 would miss 0.86 by 73%."""
     share = ss['C'] / ss['Y']
     assert share == pytest.approx(0.5821, abs=1e-4)
     assert responses['linear'] * share == pytest.approx(

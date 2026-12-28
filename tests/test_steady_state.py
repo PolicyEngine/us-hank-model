@@ -59,6 +59,15 @@ def test_vphi_matches_published_table_in_the_working_paper_convention(ss):
     assert abs(ss['vphi'] * ss['muw'] ** 2 - 2.073) < 5e-4, ss['vphi']
 
 
+def test_vphi_matches_the_authors_own_printed_output(ss):
+    """The authors' replication file (17434_Data_and_Programs.zip, opened 28
+    Dec 2026) prints these solved values under "Table B.3" in
+    figures_tables.ipynb. Their phi is 1.713, not the paper's 2.073."""
+    assert round(ss['vphi'], 3) == 1.713
+    assert round(ss['beta'], 3) == 0.976
+    assert round(ss['chi1'], 3) == 6.416
+
+
 def test_market_clearing_residual_magnitudes(ss):
     """Pin the residuals, not just their existence.
 
