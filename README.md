@@ -15,9 +15,9 @@ both come from the toolkit's two-asset notebook.
 
 | What | Status | Detail |
 |---|---|---|
-| Steady-state parameters | Six of seven solved parameters match ABRS (2021) Table B.III to the last published digit; the seventh (φ) matches after a wage-markup convention conversion. Only β, χ1 and φ test the household solve; Z, α, μp and τ are closed-form in the inputs | [VALIDATION.md](docs/VALIDATION.md) |
+| Steady-state parameters | Six of seven solved parameters match ABRS (2021) Table B.III to the last published digit; the seventh (φ) matches what the authors' own code prints, 1.713, not the table's 2.073. Only β, χ1 and φ test the household solve; Z, α, μp and τ are closed-form in the inputs | [VALIDATION.md](docs/VALIDATION.md) |
 | Calibration targets | Y, K, r, total wealth, Bg and G are **inputs**, imposed by construction, not results | [VALIDATION.md](docs/VALIDATION.md) |
-| Impulse-response magnitudes | **Not established.** The paper states one magnitude, impact consumption after a monetary shock: 1.46% in the working paper (not reopened) and 0.86% in Econometrica. Neither version states its unit. The model gives 1.485% of consumption, near the first, and 0.864% of output, near the second, but each reading was picked because it matches. Every other response is sign-checked and regression-pinned only | [VALIDATION.md](docs/VALIDATION.md) |
+| Impulse-response magnitudes | **One is reproduced.** The paper states one magnitude, impact consumption after a monetary shock: 0.86% linear and 0.81% nonlinear. The authors' replication code shows this is a % of steady-state output; the model gives 0.864% and 0.808%. Every other response is sign-checked and regression-pinned only | [VALIDATION.md](docs/VALIDATION.md) |
 | MPCs and hand-to-mouth share | This implementation's own numbers; ABRS report neither | [DISTRIBUTIONAL.md](docs/DISTRIBUTIONAL.md) |
 
 ## Install
@@ -65,7 +65,7 @@ impact unless stated.
 | Result | Value | Backed by |
 |---|---|---|
 | Monetary, −25bp/quarter intercept cut, ρ 0.61 | Y +0.493%, C +0.300%, I +1.698%, π +0.079pp/q, policy rate −0.132pp | regression pin, `tests/test_scenarios.py` |
-| Fig. 7a shock (−5pp annualised, ρ 0.6): consumption, linear / nonlinear | 0.864 / 0.808 in % of steady-state output; 1.485 / 1.388 in % of consumption (not established: Econometrica prints 0.86 / 0.81, the working paper 1.46 / 1.36, units not stated) | `tests/test_published_magnitude.py` |
+| Fig. 7a shock (−5pp annualised, ρ 0.6): consumption, linear / nonlinear | 0.864 / 0.808 in % of steady-state output; 1.485 / 1.388 in % of consumption (Econometrica prints 0.86 / 0.81, in % of output by the authors' code; the working paper prints 1.46 / 1.36) | `tests/test_published_magnitude.py` |
 | G +1% of GDP, ρ 0.8: impact / 20-quarter cumulative multiplier (undiscounted; discounted in brackets) | 0.175 / −0.015 (−0.009). **The linear impact figure is 30% below the nonlinear one, 0.251** | regression pin, `tests/test_scenarios.py` |
 | G +1% of GDP, ρ 0.9: impact / 20-quarter cumulative multiplier (undiscounted; discounted in brackets) | 0.075 / −0.032 (−0.029) | regression pin, `tests/test_scenarios.py` |
 | Quarterly MPC, windfall 25% of income (~$6,200 per household) | 0.058 | `tests/test_distributional.py` |
